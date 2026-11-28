@@ -59,8 +59,8 @@ GALAXY_PATH := $(PROJECT_ROOT)
 # --------------------------------------------------
 # 🐙 Github Build Settings
 # --------------------------------------------------
-GITHUB_USER := "{{ cookiecutter.github_username }}"
-GITHUB_REPO = $(GITHUB_USER)/$(PACKAGE_NAME)
+GITHUB_USER := "{{ cookiecutter.github_org or cookiecutter.github_username }}"
+GITHUB_REPO = $(GITHUB_USER)/$(GALAXY_PACKAGE_NAME)
 # --------------------------------------------------
 # 📁 Build Directories
 # --------------------------------------------------
@@ -157,9 +157,8 @@ MAJOR := major
 MINOR := minor
 PATCH := patch
 # --------------------------------------------------
-# 📜 Changelog generation (antsichaut + antsibull-changelog)
+# 📜 Changelog generation (antsibull-changelog)
 # --------------------------------------------------
-ANTSICHAUT := $(ACTIVATE) && antsichaut
 ANTSIBULL_CHANGELOG := $(ACTIVATE) && antsibull-changelog
 # --------------------------------------------------
 # 🐙 Github Tools (git, gh)
@@ -196,7 +195,7 @@ AUTODOC_FIX := sed -i 's|yaml.load(yaml_file)|yaml.load(yaml_file, Loader=yaml.S
 	format-fix ruff-lint-check ruff-lint-fix toml-lint-check yaml-lint-check \
 	ansible-lint-check lint-check lint-fix spellcheck typecheck test sphinx \
 	autodocs-front-matter autodoc jekyll readme build-docs jekyll-serve run-docs \
-	bump-version-patch changelog git-init git-release galaxy-build galaxy-install \
+	bump-version-patch changelog changelog-lint update-changelog changelog-release git-init git-release galaxy-build galaxy-install \
 	galaxy-publish clean version help
 # --------------------------------------------------
 # Default: run lint, typecheck, tests, and docs
@@ -256,7 +255,8 @@ pre-commit-init: git-dependency-check
 # --------------------------------------------------
 project-upgrade:
 	$(AT)echo "🍪 Upgrading project from initial cookiecutter template..."
-	$(AT)$(PROJECT_UPGRADE) --context-file ./docs/cookiecutter_input.json --upgrade-branch main
+	$(AT)$(PROJECT_UPGRADE) --context-file ./docs/cookiecutter_input.json --upgrade-branch main \
+		--merge-now false --push-template-branch-changes false
 	$(AT)echo "✅ Finished project upgrade!"
 # --------------------------------------------------
 # 🛡️ Security (pip-audit)
@@ -394,30 +394,30 @@ bump-version-patch:
 	$(AT)$(BUMPVERSION) $(PATCH)
 	$(AT)echo "✅ $(GALAXY_PACKAGE_NAME) version update complete!"
 # --------------------------------------------------
-# 📜 Changelog generation (antsichaut + antsibull-changelog)
+# 📜 Changelog generation (antsibull-changelog)
 # --------------------------------------------------
-# Run antsichaut, relying on the environment variable GITHUB_TOKEN being present
-# when the shell command executes.
-# --------------------------------------------------
-# Note: Run as part of pre-commit.  No manual run needed.
-changelog:
+# Record a release explicitly; do not consume fragments during ordinary CI.
+# Use CHANGELOG_UPDATE_EXISTING=1 only for an unpublished version.
+CHANGELOG_UPDATE_EXISTING ?= 0
+ifeq ($(CHANGELOG_UPDATE_EXISTING),1)
+CHANGELOG_RELEASE_ARGS := --update-existing
+endif
+
+changelog-lint:
+	$(AT)$(ANTSIBULL_CHANGELOG) lint
+
+changelog: changelog-lint
 	$(AT)echo "📜 $(GALAXY_PACKAGE_NAME) Changelog Generation..."
-	$(AT)$(ANTSIBULL_CHANGELOG) release
+	$(AT)$(ANTSIBULL_CHANGELOG) release --version $(GALAXY_VERSION) $(CHANGELOG_RELEASE_ARGS)
+	$(AT)$(ANTSIBULL_CHANGELOG) generate
 	$(AT)echo "✅ Finished Changelog Release!"
 
+# Render the recorded history without consuming pending fragments.
 update-changelog:
-	$(AT)echo "📜 $(GALAXY_PACKAGE_NAME) Changelog Fragment Generation..."
-	$(AT)$(ANTSICHAUT) \
-  		--github_token $(GITHUB_TOKEN) \
-  		--repository $(GITHUB_REPO) \
-		--since_version $(PREVIOUS_VERSION) \
-		--to_version $(CURRENT_VERSION) \
-	$(AT)echo "✅ Finished Changelog Fragment Generation..."
-
-changelog-release: update-changelog
-	$(AT)echo Finalize the release (e.g., generate the final RST/MD file)
 	$(AT)$(ANTSIBULL_CHANGELOG) generate
-	$(AT)echo "✅ Finished Changelog Update for Release"
+
+changelog-release: changelog
+
 # --------------------------------------------------
 # 🐙 Github Commands (git)
 # --------------------------------------------------
@@ -438,7 +438,7 @@ git-release: git-dependency-check gh-dependency-check
 		echo "📦 $(GALAXY_PACKAGE_NAME) Release Tag - $(GALAXY_RELEASE)! 🎉"; \
 		$(GIT) tag -a $(GALAXY_RELEASE) -m "Release $(GALAXY_RELEASE)"; \
 		$(GIT) push origin $(GALAXY_RELEASE); \
-		$(GITHUB) release create $(REGALAXY_RELEASELEASE) --generate-notes; \
+		$(GITHUB) release create $(GALAXY_RELEASE) --generate-notes; \
 		echo "✅ Finished uploading Release - $(GALAXY_RELEASE)!"; \
 	else \
 		echo "❌ Git is not yet initialized.  Skipping version release."; \

@@ -169,17 +169,25 @@ Feat 008 (#21)
 - Merge pull request #24 from jcook3701/develop
 
 Feat 009 (#23)
+- Feat 010 (#25)
 
-### 🐛 Fixed
+* fix(docs): Minor readme fix.
 
-- *(docs)* Minor readme fix.
-- *(template)* Template build fixes.
+* feat(plugins): Added python init files for ansible plugins directory.
 
-### 🚀 Added
+* feat(template): Update to tests configuration file within the template.
 
-- *(plugins)* Added python init files for ansible plugins directory.
-- *(template)* Update to tests configuration file within the template.
+* fix(template): Template build fixes.
+
+* fix(lint): ansible lint fix.
+- Merge pull request #26 from jcook3701/develop
+
+Feat 010 (#25)
 ## [0.1.0] - 2025-12-13
+
+### 🌱 Init
+
+- Init commit ansible-galaxy-cookiecutter
 
 ### ⚙️  Miscellaneous
 
@@ -460,7 +468,3 @@ Co-authored-by: jcook3701 <jcook3701@gmail.com>
 - Merge pull request #5 from jcook3701/develop
 
 Feat 001 (#4)
-
-### 🌱 Init
-
-- Init commit ansible-galaxy-cookiecutter
