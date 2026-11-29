@@ -8,10 +8,12 @@
 
 - Standardize CLA, changelog automation, and Dependabot
 - Reconcile parent registry and standardize CLA
+- Migrate repository configuration to cookscodeinc
 
 ### 🐛 Fixed
 
 - Complete Ansible registry and documentation reconciliation
+- Preserve branch protections with dedicated CLA storage
 
 ### ⚙️  Miscellaneous
 
@@ -195,6 +197,9 @@ Feat 010 (#25)
 - Merge pull request #27 from jcook3701/feat-011
 
 feat: reconcile Ansible collection registry and documentation
+- Merge pull request #29 from cookscodeinc/feat-012
+
+feat: migrate repository configuration to cookscodeinc
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
