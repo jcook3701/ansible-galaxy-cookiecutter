@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+---
+ansible:
+  executor:
+    backend: "ansible-playbook"
+    args:
+      ansible_playbook:
+        - "--inventory=localhost,"
+  playbooks:
+    verify: "verify.yml"
+scenario:
+  test_sequence:
+    - "verify"
+verifier:
+  name: "ansible"

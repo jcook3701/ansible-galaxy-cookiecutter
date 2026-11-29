@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw %}---
+- name: Verify role contracts without installing software
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Inspect role files and literal task references
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ molecule_contract_root }}/tests/molecule/role_contract.py"
+          - "--root"
+          - "{{ molecule_contract_root }}"
+          - "--role"
+          - "{{ molecule_contract_role }}"
+      register: molecule_contract_result
+      changed_when: false
+      failed_when: false
+
+    - name: Report role contract results and known interface gaps
+      ansible.builtin.debug:
+        msg: "{{ molecule_contract_result.stdout | from_json }}"
+
+    - name: Require valid role contracts
+      ansible.builtin.assert:
+        that:
+          - molecule_contract_result.rc == 0
+{% endraw %}

@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw %}---
+- name: Guard runtime test targets
+  ansible.builtin.import_playbook: "runtime-guard.yml"
+
+- name: Verify explicitly supplied role-specific expectations
+  hosts: molecule_targets
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Execute verification commands
+      ansible.builtin.command:
+        argv: "{{ molecule_verify_command }}"
+      changed_when: false
+      loop: "{{ molecule_verify_commands | default([]) }}"
+      loop_control:
+        loop_var: molecule_verify_command
+        label: "{{ molecule_verify_command | first }}"
+
+    - name: Gather service facts when service verification is requested
+      ansible.builtin.service_facts:
+      when: molecule_verify_services | default([]) | length > 0
+
+    - name: Require expected services to be running
+      ansible.builtin.assert:
+        that:
+          - molecule_verify_service in ansible_facts.services
+          - ansible_facts.services[molecule_verify_service].state == 'running'
+      loop: "{{ molecule_verify_services | default([]) }}"
+      loop_control:
+        loop_var: molecule_verify_service
+        label: "{{ molecule_verify_service }}"
+
+    - name: Inspect expected installed paths
+      ansible.builtin.stat:
+        path: "{{ molecule_verify_path }}"
+      register: molecule_verified_path
+      loop: "{{ molecule_verify_paths | default([]) }}"
+      loop_control:
+        loop_var: molecule_verify_path
+        label: "{{ molecule_verify_path }}"
+
+    - name: Require each expected path to exist
+      ansible.builtin.assert:
+        that:
+          - molecule_path_result.stat.exists
+      loop: "{{ molecule_verified_path.results }}"
+      loop_control:
+        loop_var: molecule_path_result
+        label: "{{ molecule_path_result.molecule_verify_path }}"
+{% endraw %}

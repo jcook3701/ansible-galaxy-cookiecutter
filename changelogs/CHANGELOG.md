@@ -9,6 +9,7 @@
 - Standardize CLA, changelog automation, and Dependabot
 - Reconcile parent registry and standardize CLA
 - Migrate repository configuration to cookscodeinc
+- Automate local collection development and galaxy publishing
 
 ### 🐛 Fixed
 
@@ -209,6 +210,9 @@ Preserve branch protections with dedicated CLA storage
 - Merge pull request #33 from cookscodeinc/feat-014
 
 fix: reconcile collection tooling and protected changelog workflow
+- Merge pull request #36 from cookscodeinc/feat-015
+
+feat: automate local collection development and Galaxy publishing
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init

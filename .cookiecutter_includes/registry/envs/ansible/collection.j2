@@ -193,4 +193,20 @@ clean-tests:
 	$(AT)rm -f importer_result.json
 
 clean: clean-tests
+
+# Read-only Molecule contracts and opt-in runtime scenarios.
+ROLE ?=
+
+.PHONY: molecule-contracts molecule-test molecule-runtime molecule-init
+molecule-contracts: ## Verify every role contract without changing the host.
+	$(AT)$(ACTIVATE) && python tests/molecule/run.py
+
+molecule-test: ## Verify one role contract (ROLE=<role>).
+	$(AT)$(ACTIVATE) && python tests/molecule/run.py --role "$(ROLE)"
+
+molecule-runtime: ## Test a role on explicitly supplied disposable SSH targets.
+	$(AT)$(ACTIVATE) && python tests/molecule/run.py --role "$(ROLE)" --runtime
+
+molecule-init: ## Add missing scenarios to a role (ROLE=<role>).
+	$(AT)$(ACTIVATE) && python tests/molecule/scaffold.py --role "$(ROLE)"
 {% endmacro %}

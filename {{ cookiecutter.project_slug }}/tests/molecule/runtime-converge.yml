@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw %}---
+- name: Guard runtime test targets
+  ansible.builtin.import_playbook: "runtime-guard.yml"
+
+- name: Apply role on explicitly provisioned disposable targets
+  hosts: molecule_targets
+  gather_facts: true
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Execute the role under test
+      ansible.builtin.include_role:
+        name: "{{ molecule_runtime_role }}"
+{% endraw %}

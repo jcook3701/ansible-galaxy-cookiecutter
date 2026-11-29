@@ -46,6 +46,8 @@ dev = [
   "galaxy-importer>=0.4",
 ]
 tools = [
+  "molecule==26.8.0",
+  "molecule-plugins[docker]>=26.8,<27",
   "antsibull-changelog>=0.34",
   "bump-my-version>=1.2",
   "black>=25.11",
@@ -247,6 +249,11 @@ docstring-code-format = true
 python_version = "{{ cookiecutter.python_version }}"
 mypy_path = [
   "plugins",
+]
+exclude = [
+  '^collections/',
+  '^\.ansible/',
+  '\.egg-info/'
 ]
 namespace_packages = true
 strict = true
