@@ -29,6 +29,8 @@ dependencies:
   community.general: ">=12.0.0"
 
 build_ignore:
+  - "molecule"
+  - "roles/*/molecule"
   - "*.tar.gz"
   - ".gitignore"
   - ".gitattributes"

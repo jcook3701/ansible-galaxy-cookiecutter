@@ -41,4 +41,5 @@ jobs:
 
       - name: Run Ansible Lint Check
         run: |
+          eval "$(make -s galaxy-dev-env GALAXY_DEV_PATH="$RUNNER_TEMP/collection-lint")"
           make ansible-lint-check  # Check formatting with ansible-lint

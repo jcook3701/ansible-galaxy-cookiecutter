@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw %}---
+- name: Require explicit disposable test inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  any_errors_fatal: true
+  tasks:
+    - name: Confirm the operator opted into runtime testing
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'MOLECULE_ALLOW_RUNTIME') == '1'
+          - lookup('ansible.builtin.env', 'MOLECULE_TEST_INVENTORY') | length > 0
+          - groups.get('molecule_targets', []) | length > 0
+        fail_msg: "Use an explicitly supplied disposable molecule_targets inventory."
+
+    - name: Reject local or unmarked targets before connecting
+      ansible.builtin.assert:
+        that:
+          - hostvars[molecule_target].molecule_disposable | default(false) | bool
+          - hostvars[molecule_target].ansible_connection | default('ssh') == 'ssh'
+          - molecule_target not in ['localhost', '127.0.0.1', '::1']
+          - hostvars[molecule_target].ansible_host | default(molecule_target) not in ['localhost', '127.0.0.1', '::1']
+          - >-
+            (hostvars[molecule_target].molecule_verify_commands | default([]) | length
+            + hostvars[molecule_target].molecule_verify_services | default([]) | length
+            + hostvars[molecule_target].molecule_verify_paths | default([]) | length) > 0
+        fail_msg: "Mark disposable SSH targets and provide concrete verification expectations."
+      loop: "{{ groups['molecule_targets'] }}"
+      loop_control:
+        loop_var: molecule_target
+        label: "{{ molecule_target }}"
+{% endraw %}
