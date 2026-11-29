@@ -20,6 +20,7 @@
 - Align collection changelogs with branch protections
 - Activate virtual environment for TOML linting
 - Correct collection discovery and Molecule CI integration
+- Update shared dependency versions
 
 ### ⚙️  Miscellaneous
 

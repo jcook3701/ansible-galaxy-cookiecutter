@@ -94,6 +94,10 @@ def test_collection_runtime(
     ]
     context = json.loads((project / "docs/cookiecutter_input.json").read_text())
     assert context["project_slug"] == "example.test_collection"
+    shared = json.loads((ROOT / "cspell.json").read_text())
+    generated = json.loads((project / "cspell.json").read_text())
+    assert generated["import"] == shared["import"]
+    assert "words" not in generated
     makefile = (project / "Makefile").read_text()
     for target in (
         "galaxy-build",
