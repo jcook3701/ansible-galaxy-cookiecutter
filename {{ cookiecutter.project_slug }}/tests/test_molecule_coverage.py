@@ -27,6 +27,7 @@ def test_every_role_has_molecule_coverage() -> None:
             contract = role / "molecule/default"
         config = yaml.safe_load((contract / "molecule.yml").read_text(encoding="utf-8"))
         assert config["scenario"]["test_sequence"] == ["verify"], role.name
+        assert config["prerun"] is False, role.name
         assert (contract / "verify.yml").is_file(), role.name
         main = role / "tasks/main.yml"
         if main.is_file() and yaml.safe_load(main.read_text(encoding="utf-8")):

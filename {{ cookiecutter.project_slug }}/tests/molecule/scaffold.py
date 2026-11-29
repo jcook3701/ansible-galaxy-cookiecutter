@@ -9,6 +9,7 @@ import yaml
 
 TEMPLATES = {
     "default/molecule.yml": """---
+prerun: false
 ansible:
   executor:
     backend: "ansible-playbook"

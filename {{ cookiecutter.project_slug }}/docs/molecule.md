@@ -47,3 +47,6 @@ integration tests. Roles without a runnable entry point receive contract tests o
 The existing Molecule Docker scenarios require Docker and the Docker driver plugin.
 Use a separate test Docker daemon or disposable VM for privileged scenarios.
 They are never invoked by the collection-wide contract target.
+
+Read-only contract scenarios disable Molecule prerun dependency installation.
+Runtime scenarios retain dependency installation.

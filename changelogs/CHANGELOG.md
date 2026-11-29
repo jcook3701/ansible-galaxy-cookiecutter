@@ -10,6 +10,7 @@
 - Reconcile parent registry and standardize CLA
 - Migrate repository configuration to cookscodeinc
 - Automate local collection development and galaxy publishing
+- Add standardized Molecule testing infrastructure
 
 ### 🐛 Fixed
 
