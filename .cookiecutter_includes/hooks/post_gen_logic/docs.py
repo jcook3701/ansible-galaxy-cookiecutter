@@ -127,4 +127,18 @@ def generate_docs_templates(
                 # A concurrent creator must not be overwritten.
                 target.rmdir()
             shutil.move(str(generated), str(target))
+            if key == "github" and context.get("template_type") == "ansible":
+                guide = target / "_manual/contribute/developer-guide.md"
+                if guide.is_file():
+                    content = guide.read_text(encoding="utf-8")
+                    content = content.replace(
+                        "### 🚀 Release (git tag)", "### Local release preparation"
+                    ).replace(
+                        "$ make release\n```",
+                        "$ make release\n```\n\n"
+                        "This prepares the collection locally without publishing. "
+                        "See docs/development.md in the repository for the "
+                        "local development and automated publishing workflow.",
+                    )
+                    guide.write_text(content, encoding="utf-8")
             logger.info("Documentation generated in %s", target)

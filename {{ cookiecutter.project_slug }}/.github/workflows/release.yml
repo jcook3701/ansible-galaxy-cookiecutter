@@ -6,21 +6,62 @@
 	file_name='release.yml',
 	comment_style='hash') -}}
 ---
-name: Publish to Ansible Galaxy
+{% raw %}name: Publish to Ansible Galaxy
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-publish
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.GALAXY_AUTO_PUBLISH == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
+      - name: Check out approved main commit
         uses: actions/checkout@v7
-{% raw %}
-      - name: Build and Deploy Collection
-        uses: artis3n/ansible_galaxy_collection@v2
         with:
-          api_key: ${{ secrets.GALAXY_API_KEY }}
-          # The action will find your galaxy.yml and build the tarball automatically
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install collection publishing tools
+        run: >-
+          python -m pip install "ansible-core>=2.19,<2.20"
+          "galaxy-importer>=0.4" "antsibull-changelog>=0.34" "PyYAML>=6.0"
+      - name: Check immutable version and release notes
+        id: version
+        run: python .github/scripts/galaxy_release.py --output "$GITHUB_OUTPUT"
+      - name: Validate reviewed release notes
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          antsibull-changelog lint
+          antsibull-changelog generate
+          git diff --exit-code -- CHANGELOG.rst changelogs/changelog.yml
+      - name: Build and validate collection
+        if: steps.version.outputs.publish == 'true'
+        env:
+          ARTIFACT: ${{ steps.version.outputs.artifact }}
+        run: |
+          ansible-galaxy collection build . --output-path "$RUNNER_TEMP" --force
+          python -m galaxy_importer.main "$RUNNER_TEMP/$ARTIFACT"
+          ansible-galaxy collection install "$RUNNER_TEMP/$ARTIFACT" \
+            -p "$RUNNER_TEMP/collection-test" --no-deps
+      - name: Publish validated collection
+        if: steps.version.outputs.publish == 'true'
+        env:
+          ARTIFACT: ${{ steps.version.outputs.artifact }}
+          ANSIBLE_GALAXY_SERVER_LIST: "release"
+          ANSIBLE_GALAXY_SERVER_RELEASE_URL: "https://galaxy.ansible.com/"
+          ANSIBLE_GALAXY_SERVER_RELEASE_TOKEN: ${{ secrets.GALAXY_API_KEY }}
+        run: |
+          test -n "$ANSIBLE_GALAXY_SERVER_RELEASE_TOKEN"
+          ansible-galaxy collection publish "$RUNNER_TEMP/$ARTIFACT" --server release
 {% endraw %}
