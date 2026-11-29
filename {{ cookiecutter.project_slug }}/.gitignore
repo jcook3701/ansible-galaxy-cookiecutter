@@ -23,7 +23,7 @@ dist/
 # Ansible Galaxy Ignores #
 # =========================================
 ansible.cfg
-hosts
+/hosts
 inventory.yml
 **/vault.yml
 

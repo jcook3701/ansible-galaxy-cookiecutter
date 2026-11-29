@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw %}---
+- name: Verify all collection role contracts
+  ansible.builtin.import_playbook: "../../tests/molecule/contract.yml"
+  vars:
+    molecule_contract_root: "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/../.."
+    molecule_contract_role: ""
+{% endraw %}

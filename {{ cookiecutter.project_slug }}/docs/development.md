@@ -54,3 +54,7 @@ native Galaxy CLI. It does not commit, tag or create GitHub releases.
 Publish jobs are serialized; finish one publication before promoting the
 next version because GitHub may replace an older queued job. Retry failures
 from Actions, and never reuse an already published version.
+
+## Molecule tests
+
+See [Molecule role testing](molecule.md) for read-only contract tests and opt-in runtime scenarios.

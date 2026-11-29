@@ -131,6 +131,10 @@ def assert_development_contract(project: Path, makefile: str) -> None:
         "galaxy-dev-unlink",
         "galaxy-test-install",
         "galaxy-test-shell",
+        "molecule-init",
+        "molecule-contracts",
+        "molecule-test",
+        "molecule-runtime",
     ):
         assert f"{target}:" in makefile
     assert "release:\n\t$(AT)$(MAKE) pre-release" in makefile
@@ -224,13 +228,14 @@ def test_generated_registry_contract(
             "tests/test_changelog_fragment.py",
             "tests/test_collection_dev.py",
             "tests/test_galaxy_release.py",
+            "tests/test_molecule_coverage.py",
         ],
         cwd=project,
         check=True,
         capture_output=True,
         text=True,
     )
-    assert "26 passed" in result.stdout
+    assert "30 passed" in result.stdout
     agreement = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
