@@ -78,7 +78,7 @@ cc_or_std = $(if $(filter true,$(COOKIECUTTER_HOOKS)),$(1),$(2))
 # --------------------------------------------------
 PROJECT_NAME := "ansible-galaxy-cookiecutter"
 PROJECT_SLUG := ansible-galaxy-cookiecutter
-DESCRIPTION := "**Ansible Galaxy cookiecutter** template + integration with **[Github docs template](https://github.com/jcook3701/github-docs-cookiecutter)** (github-docs-cookiecutter) generation."
+DESCRIPTION := "**Ansible Galaxy cookiecutter** template + integration with **[Github docs template](https://github.com/cookscodeinc/github-docs-cookiecutter)** (github-docs-cookiecutter) generation."
 AUTHOR := "Jared W. Cook"
 EMAIL := jcook3701+github@gmail.com
 LICENSE := AGPL-3.0-or-later
@@ -118,8 +118,8 @@ README_FILE := $(PROJECT_ROOT)/README.md
 # --------------------------------------------------
 # 🔗 Urls
 # --------------------------------------------------
-REPO_URL := https://github.com/jcook3701/ansible-galaxy-cookiecutter
-GITHUB_IO_URL := https://jcook3701.github.io/ansible-galaxy-cookiecutter
+REPO_URL := https://github.com/cookscodeinc/ansible-galaxy-cookiecutter
+GITHUB_IO_URL := https://cookscodeinc.github.io/ansible-galaxy-cookiecutter
 # --------------------------------------------------
 # 🐍 Python Settings
 # --------------------------------------------------
@@ -440,7 +440,7 @@ git-init: ## Distributed version control system for tracking changes in source c
 
 git-remote: ## Distributed version control system for tracking changes in source code.
 	$(AT)echo "Running 🌐 Adding remote origin..."
-	$(AT)$(GIT) remote add origin https://github.com/jcook3701/ansible-galaxy-cookiecutter.git
+	$(AT)$(GIT) remote add origin https://github.com/cookscodeinc/ansible-galaxy-cookiecutter.git
 	$(AT)echo "✅ Remote added!"
 
 github-auth: ## GitHub’s official command line tool for repository and release management.

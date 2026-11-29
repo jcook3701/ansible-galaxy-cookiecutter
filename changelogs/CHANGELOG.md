@@ -9,6 +9,10 @@
 - Standardize CLA, changelog automation, and Dependabot
 - Reconcile parent registry and standardize CLA
 
+### 🐛 Fixed
+
+- Complete Ansible registry and documentation reconciliation
+
 ### ⚙️  Miscellaneous
 
 - Feat 002 (#6)
@@ -188,6 +192,9 @@ Feat 009 (#23)
 - Merge pull request #26 from jcook3701/develop
 
 Feat 010 (#25)
+- Merge pull request #27 from jcook3701/feat-011
+
+feat: reconcile Ansible collection registry and documentation
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
