@@ -11,7 +11,7 @@ name: "{{ cookiecutter.project_slug }}"
 license: "{{ cookiecutter.license }}"
 author: "{{ cookiecutter.author }}"
 email: "{{ cookiecutter.email }}"
-description: "{{ cookiecutter.description }}"
+description: {{ cookiecutter.description | tojson }}
 
 # Source paths for roles and playbooks (can be relative or absolute)
 roles_path: "roles"

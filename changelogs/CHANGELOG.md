@@ -19,6 +19,7 @@
 - Complete CLA regression test type annotations
 - Align collection changelogs with branch protections
 - Activate virtual environment for TOML linting
+- Correct collection discovery and Molecule CI integration
 
 ### ⚙️  Miscellaneous
 
@@ -214,6 +215,9 @@ fix: reconcile collection tooling and protected changelog workflow
 - Merge pull request #36 from cookscodeinc/feat-015
 
 feat: automate local collection development and Galaxy publishing
+- Merge pull request #38 from cookscodeinc/feat-016
+
+feat: Complete collection infrastructure reconciliation
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
