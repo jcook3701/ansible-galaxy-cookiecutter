@@ -76,7 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later #}
         {%- elif cfg.id == "pytest-run" -%}
             {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(PYTEST) --suppress-no-test-exit-code)"}) -%}
         {%- elif cfg.id == "tomllint-check" -%}
-            {%- do cfg.update({"custom_shell": "find \"$(PROJECT_ROOT)\" -name '*.toml' ! -path \"$(VENV_DIR)/*\" -print0 | xargs -0 -r -n 1 $(TOMLLINT)"}) -%}
+            {%- do cfg.update({"custom_shell": "$(ACTIVATE) && find \"$(PROJECT_ROOT)\" -name '*.toml' ! -path \"$(VENV_DIR)/*\" -print0 | xargs -0 -r -n 1 $(TOMLLINT)"}) -%}
         {%- elif cfg.id == "yamllint-check" -%}
             {%- do cfg.update({"args": "."}) -%}
         {%- elif cfg.id == "ruff-lint-check" -%}

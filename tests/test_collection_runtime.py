@@ -145,6 +145,7 @@ def test_generated_registry_contract(
     assert "nutrimatic-readme: jekyll-build" in makefile
     assert "include: [README.md]" in makefile
     assert "markdown_ext: markdown" in makefile
+    assert '$(ACTIVATE) && find "$(PROJECT_ROOT)" -name' in makefile
     assert 'BUNDLE_GEMFILE="$(JEKYLL_DIR)/Gemfile"' in makefile
     assert "$(MAKE) galaxy-build" in makefile
     assert "$(MAKE) changelog" in makefile

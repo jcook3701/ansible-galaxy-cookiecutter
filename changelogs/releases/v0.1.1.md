@@ -15,6 +15,7 @@
 - Complete Ansible registry and documentation reconciliation
 - Preserve branch protections with dedicated CLA storage
 - Complete CLA regression test type annotations
+- Align collection changelogs with branch protections
 
 ### ⚙️  Miscellaneous
 
