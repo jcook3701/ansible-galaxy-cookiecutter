@@ -52,11 +52,11 @@ build_ignore:
   - "Makefile"
 
 repository: >-
-  https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}
+  {{ cookiecutter.repo_url }}
 documentation: >-
-  https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/blob/master/README.md
+  {{ cookiecutter.repo_url }}/blob/{{ cookiecutter._default_branch }}/README.md
 homepage: >-
-  https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}
+  {{ cookiecutter.repo_url }}
 issues: >-
-  https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/issues
+  {{ cookiecutter.repo_url }}/issues
 ...

@@ -1,11 +1,10 @@
 {
     "__year_range": "2025-2026",
-    "_checkout": null,
     "_copy_without_render": [
         "README.md",
         "_includes/*"
     ],
-    "_default_branch": "master",
+    "_default_branch": "main",
     "_extensions": [
         "jinja2.ext.do",
         "jinja2.ext.loopcontrols",
@@ -16,14 +15,12 @@
         "lstrip_blocks": true,
         "trim_blocks": true
     },
-    "_output_dir": "/home/jcook/Documents/git_repo/ansible-galaxy-cookiecutter/.git/cookiecutter/ansible-galaxy-cookiecutter/docs/_tmp_docs",
-    "_repo_dir": "/home/jcook/.cookiecutters/github-docs-cookiecutter",
     "_template": "https://github.com/jcook3701/github-docs-cookiecutter.git",
-    "author": "Jared Cook",
+    "author": "Jared W. Cook",
     "buymeacoffee_username": "jcook3701",
     "company": null,
     "contribution_model": "CLA",
-    "copyright": "Copyright (c) 2025-2026, Jared Cook",
+    "copyright": "Copyright (c) 2025-2026, Jared W. Cook",
     "current_year": "2026",
     "description": "**Ansible Galaxy cookiecutter** template + integration with **[Github docs template](https://github.com/jcook3701/github-docs-cookiecutter)** (github-docs-cookiecutter) generation.",
     "email": "jcook3701+github@gmail.com",
@@ -38,7 +35,7 @@
     "publication_year": "2025",
     "repo_url": "https://github.com/jcook3701/ansible-galaxy-cookiecutter",
     "template_type": "ansible",
-    "theme": "just-the-docs/just-the-docs@v0.11.0",
+    "theme": "just-the-docs/just-the-docs@v0.12.0",
     "timezone": "America/Los_Angeles",
     "twitter_username": "",
     "version": "0.1.1"
