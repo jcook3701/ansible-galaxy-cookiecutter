@@ -46,7 +46,7 @@ dev = [
   "galaxy-importer>=0.4",
 ]
 tools = [
-  "molecule==26.8.0",
+  "molecule==26.11.1",
   "molecule-plugins[docker]>=26.8,<27",
   "antsibull-changelog>=0.34",
   "bump-my-version>=1.2",
@@ -55,7 +55,7 @@ tools = [
   "cookiecutter-project-upgrader>=1.3",
   "coverage>=7.12",
   "deptry>=0.24",
-  "djlint==1.54.0",
+  "djlint==1.54.2",
   "json-lint-tools>=0.1",
   "jinja2-cli>=0.8",
   "jinja2-time>=0.2",

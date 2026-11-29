@@ -11,6 +11,7 @@
 - Migrate repository configuration to cookscodeinc
 - Automate local collection development and galaxy publishing
 - Add standardized Molecule testing infrastructure
+- Import shared spelling dictionary
 
 ### 🐛 Fixed
 
@@ -19,6 +20,8 @@
 - Complete CLA regression test type annotations
 - Align collection changelogs with branch protections
 - Activate virtual environment for TOML linting
+- Correct collection discovery and Molecule CI integration
+- Update shared dependency versions
 
 ### ⚙️  Miscellaneous
 
@@ -214,6 +217,12 @@ fix: reconcile collection tooling and protected changelog workflow
 - Merge pull request #36 from cookscodeinc/feat-015
 
 feat: automate local collection development and Galaxy publishing
+- Merge pull request #38 from cookscodeinc/feat-016
+
+feat: Complete collection infrastructure reconciliation
+- Merge pull request #40 from cookscodeinc/feat-017
+
+feat: Centralize shared spelling and dependency updates
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init

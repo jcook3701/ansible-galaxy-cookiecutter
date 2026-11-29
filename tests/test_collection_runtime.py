@@ -77,9 +77,27 @@ def test_collection_runtime(
     assert not (project / ".venv").exists()
     assert not (home / ".config/nutri-matic").exists()
     with (project / "pyproject.toml").open("rb") as stream:
-        assert tomllib.load(stream)["project"]["description"] == 'A "quoted" collection'
+        metadata = tomllib.load(stream)["project"]
+    assert metadata["description"] == 'A "quoted" collection'
+    autodoc = yaml.safe_load((project / "autodoc.config.yaml").read_text())
+    assert autodoc["description"] == metadata["description"]
+    tools = metadata["optional-dependencies"]["tools"]
+    assert "molecule==26.11.1" in tools
+    assert "djlint==1.54.2" in tools
+    hooks = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())["repos"]
+    lint = next(repo for repo in hooks if repo["repo"].endswith("ansible-lint.git"))
+    assert lint["rev"] == "v26.11.1"
+    assert lint["hooks"][0]["language_version"] == "python3.11"
+    assert lint["hooks"][0]["additional_dependencies"] == [
+        "ansible-core>=2.16.19,!=2.17.*",
+        "ansible",
+    ]
     context = json.loads((project / "docs/cookiecutter_input.json").read_text())
     assert context["project_slug"] == "example.test_collection"
+    shared = json.loads((ROOT / "cspell.json").read_text())
+    generated = json.loads((project / "cspell.json").read_text())
+    assert generated["import"] == shared["import"]
+    assert "words" not in generated
     makefile = (project / "Makefile").read_text()
     for target in (
         "galaxy-build",
