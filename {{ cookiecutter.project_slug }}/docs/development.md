@@ -1,0 +1,56 @@
+# Local development and publication
+
+Run `make setup` to install development tools and register the current
+checkout. If tools are already installed, run `make galaxy-dev` instead.
+
+| Command | Purpose |
+| --- | --- |
+| `make setup` | Install tools and register this checkout |
+| `make galaxy-dev` | Link this checkout for live development |
+| `make galaxy-dev-shell` | Open a shell using live collections and the virtual environment |
+| `make galaxy-dev-unlink` | Remove only this checkout's link |
+| `make galaxy-test-install` | Build, validate and install a local artifact |
+| `make galaxy-test-shell` | Build and install an artifact and open a test shell |
+
+The shared development directory defaults to `~/.ansible/collections-dev`.
+Multiple collections can register there. Changes to linked source files are
+visible immediately on the next Ansible invocation. Existing installations
+and conflicting links are not overwritten. Activate live collections in
+an existing Bash shell from the collection checkout:
+
+```bash
+eval "$(make -s galaxy-dev-env)"
+```
+
+Change to the orchestration checkout and run the usual playbooks. Exiting
+the development shell restores the original environment. Do not enable
+development paths in production. The environment helper preserves existing
+ANSIBLE_COLLECTIONS_PATH entries, or uses standard installation paths if
+unset. Set that variable explicitly if using custom paths in ansible.cfg.
+
+The separate artifact test directory defaults to
+`~/.ansible/collections-test`. Override GALAXY_DEV_PATH or GALAXY_TEST_PATH
+on the Make command line if necessary. Install required dependencies
+separately; the artifact test does not download them automatically.
+The existing galaxy-build, galaxy-import and galaxy-install targets remain.
+
+## Release preparation and automated publishing
+
+Prepare changes on a feature branch. For a new version, update version
+metadata and finalize the changelog. Run `make release` (an alias for
+`make pre-release`) to prepare locally without pushing, tagging, publishing
+or incrementing the version. Review and commit the generated release notes.
+The separate `make git-release` target explicitly creates a GitHub release.
+
+Set the repository Actions variable GALAXY_AUTO_PUBLISH to true and grant
+access to the GALAXY_API_KEY secret when ready. Until enabled, publishing
+is disabled, including manual dispatch. Once enabled, main pushes and
+manual dispatch on main check the declared Galaxy version. Existing
+versions are skipped. An unpublished version must have matching metadata,
+finalized release notes and no pending YAML fragments. The workflow builds,
+validates and test-installs the artifact before uploading through the
+native Galaxy CLI. It does not commit, tag or create GitHub releases.
+
+Publish jobs are serialized; finish one publication before promoting the
+next version because GitHub may replace an older queued job. Retry failures
+from Actions, and never reuse an already published version.

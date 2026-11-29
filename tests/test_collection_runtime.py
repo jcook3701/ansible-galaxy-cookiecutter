@@ -120,6 +120,28 @@ def test_relative_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert (tmp_path / "jcook3701.ansible_galaxy_collection" / "roles").is_dir()
 
 
+def assert_development_contract(project: Path, makefile: str) -> None:
+    """Verify opt-in local setup and guarded publication in generated projects."""
+    assert (project / "docs/development.md").is_file()
+    for target in (
+        "setup",
+        "galaxy-dev",
+        "galaxy-dev-env",
+        "galaxy-dev-shell",
+        "galaxy-dev-unlink",
+        "galaxy-test-install",
+        "galaxy-test-shell",
+    ):
+        assert f"{target}:" in makefile
+    assert "release:\n\t$(AT)$(MAKE) pre-release" in makefile
+    release = yaml.safe_load((project / ".github/workflows/release.yml").read_text())
+    assert release[True]["push"]["branches"] == ["main"]
+    assert release["permissions"] == {"contents": "read"}
+    assert "GALAXY_AUTO_PUBLISH" in release["jobs"]["publish"]["if"]
+    assert "secrets.GALAXY_API_KEY" in str(release)
+    assert "artis3n/" not in str(release)
+
+
 def test_generated_registry_contract(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -192,14 +214,23 @@ def test_generated_registry_contract(
     assert "changelog-fragments" in changelog["jobs"]
     assert "pull_request_target" not in changelog[True]
     assert (project / "changelogs/README.md").is_file()
+    assert_development_contract(project, makefile)
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "tests/test_changelog_fragment.py"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_changelog_fragment.py",
+            "tests/test_collection_dev.py",
+            "tests/test_galaxy_release.py",
+        ],
         cwd=project,
         check=True,
         capture_output=True,
         text=True,
     )
-    assert "11 passed" in result.stdout
+    assert "26 passed" in result.stdout
     agreement = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
