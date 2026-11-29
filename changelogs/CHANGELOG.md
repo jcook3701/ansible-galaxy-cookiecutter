@@ -4,6 +4,10 @@
 
 ## [unreleased]
 
+### 🚀 Added
+
+- Standardize CLA, changelog automation, and Dependabot
+
 ### ⚙️  Miscellaneous
 
 - Feat 002 (#6)

@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out trusted integration branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: develop
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install changelog tools

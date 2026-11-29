@@ -61,6 +61,7 @@
     "pmarsceill/just-the-docs",
     "carlosperate/jekyll-theme-rtd"
   ],
+  "changelog": "antsibull",
   "template_type": [
     "ansible"
   ],
@@ -79,7 +80,8 @@
   "_extensions": [
     "jinja2.ext.do",
     "jinja2.ext.loopcontrols",
-    "jinja2_time.TimeExtension"
+    "jinja2_time.TimeExtension",
+    "cookiecutter_template_source.TemplateSourceExtension"
   ],
   "_jinja2_env_vars": {
     "lstrip_blocks": true,

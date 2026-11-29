@@ -12,7 +12,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "{{ cookiecutter.__python.project_name }}"
 version = "{{ cookiecutter.version }}"
-description = "{{ cookiecutter.description }}"
+description = {{ cookiecutter.description | jsonify }}
 authors = [
     { name="{{ cookiecutter.author }}", email="{{ cookiecutter.email }}" }
 ]
@@ -57,7 +57,7 @@ tools = [
   "json-lint-tools>=0.1",
   "jinja2-cli>=0.8",
   "jinja2-time>=0.2",
-  "mypy==1.9",
+  "mypy==2.4.1",
   "nameisok>=0.1",
   "nutri-matic>=0.1",
   "pip-audit>=2.10",

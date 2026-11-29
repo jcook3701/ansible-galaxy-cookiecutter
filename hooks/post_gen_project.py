@@ -17,34 +17,21 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import json
-import os
-
-from nutrimatic.core import make
-from nutrimatic.hooks.post_gen_logic import (
-    generate_ansible_dirs,
-    generate_docs_templates,
-    get_make_cmds,
-)
+import sys
+from pathlib import Path
+from typing import Any
 
 
 def main() -> None:
-    """Cookiecutter Post Generation Scripts"""
-    # Detect CI (e.g. GitHub Actions, GitLab CI, etc.)
-    if os.getenv("CI"):
-        print("⚙️  Detected CI environment — skipping GitHub Docs generation.")
-        return
-    os.environ["COOKIECUTTER_HOOKS"] = "true"
+    """Run the shared collection post-generation lifecycle."""
+    context: dict[str, Any] = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
+    source = Path(json.loads(r'''{{ template_source_path() | tojson }}''')) / ".cookiecutter_includes" / "hooks"  # fmt: skip
+    if not (source / "post_gen_logic" / "runtime.py").is_file():
+        raise RuntimeError("Shared Cookiecutter hook runtime is missing.")
+    sys.path.insert(0, str(source))
+    from post_gen_logic.runtime import run_post_generation  # noqa: PLC0415
 
-    # Access cookiecutter context safely
-    context = json.loads("""{{ cookiecutter | jsonify }}""")
-    generate_docs_templates(context)
-    generate_ansible_dirs()
-
-    # Run make commands to get project seeded
-    make_cmds: list[str] = get_make_cmds(context)
-
-    for cmd in make_cmds:
-        make(cmd)
+    run_post_generation(context)
 
 
 if __name__ == "__main__":
