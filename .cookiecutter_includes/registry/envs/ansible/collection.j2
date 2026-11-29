@@ -125,6 +125,40 @@ SPDX-License-Identifier: AGPL-3.0-or-later #}
 # --------------------------------------------------
 # Collection compatibility and lifecycle
 # --------------------------------------------------
+# Opt-in local collection development. Never modify installed collections.
+GALAXY_DEV_PATH ?= $(HOME)/.ansible/collections-dev
+GALAXY_TEST_PATH ?= $(HOME)/.ansible/collections-test
+GALAXY_DEV := $(PYTHON_CMD) "$(PROJECT_ROOT)/.github/scripts/collection_dev.py"
+GALAXY_DEV_ARGS := "$(GALAXY_DEV_PATH)" "$(GALAXY_NAMESPACE)" "$(GALAXY_COLLECTION)" "$(PROJECT_ROOT)"
+
+.PHONY: setup galaxy-dev galaxy-dev-env galaxy-dev-shell galaxy-dev-unlink galaxy-test-install galaxy-test-env galaxy-test-shell
+setup: ## Install project tools and link the live development collection.
+	$(AT)$(MAKE) python-install
+	$(AT)$(MAKE) galaxy-dev
+
+galaxy-dev: ## Link the current checkout into the development collection path.
+	$(AT)$(GALAXY_DEV) link $(GALAXY_DEV_ARGS)
+
+galaxy-dev-env: ## Print shell activation for live development collections.
+	$(AT)$(GALAXY_DEV) env $(GALAXY_DEV_ARGS)
+
+galaxy-dev-shell: ## Start a shell using live collections and project tools.
+	$(AT)$(ACTIVATE) && env_setup=$$($(GALAXY_DEV) env $(GALAXY_DEV_ARGS)) && eval "$$env_setup" && exec /bin/bash --noprofile --norc -i
+
+galaxy-dev-unlink: ## Remove only this checkout's development link.
+	$(AT)$(GALAXY_DEV) unlink $(GALAXY_DEV_ARGS)
+
+galaxy-test-install: ## Build and install the artifact in an isolated test path.
+	$(AT)$(MAKE) galaxy-build
+	$(AT)$(MAKE) galaxy-import
+	$(AT)$(ANSIBLE_GALAXY) collection install "$(GALAXY_ARTIFACT)" -p "$(GALAXY_TEST_PATH)" --no-deps --force
+
+galaxy-test-env: ## Print shell activation for installed test artifacts.
+	$(AT)$(GALAXY_DEV) test-env "$(GALAXY_TEST_PATH)" "$(GALAXY_NAMESPACE)" "$(GALAXY_COLLECTION)" "$(PROJECT_ROOT)"
+
+galaxy-test-shell: galaxy-test-install ## Build, install and start a test shell.
+	$(AT)$(ACTIVATE) && env_setup=$$($(MAKE) -s galaxy-test-env) && eval "$$env_setup" && exec /bin/bash --noprofile --norc -i
+
 CHANGELOG_UPDATE_EXISTING ?= 0
 ifeq ($(CHANGELOG_UPDATE_EXISTING),1)
 CHANGELOG_RELEASE_ARGS := --update-existing
