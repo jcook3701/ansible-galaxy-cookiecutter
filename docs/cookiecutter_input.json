@@ -12,7 +12,6 @@
         "target_version": "py311"
     },
     "__year_range": "2025-2026",
-    "_checkout": "main",
     "_copy_without_render": [
         "{{ '{{' }} cookiecutter.project_slug {{ '}}' }}/*",
         ".cookiecutter_includes/*",
@@ -38,8 +37,6 @@
         "lstrip_blocks": true,
         "trim_blocks": true
     },
-    "_output_dir": "/home/jcook/Documents/git_repo/ansible-galaxy-cookiecutter/.git/cookiecutter",
-    "_repo_dir": "/home/jcook/.cookiecutters/cookiecutter-cookiecutter",
     "_template": "git@github.com:jcook3701/cookiecutter-cookiecutter.git",
     "add_github_docs": true,
     "add_sphinx_docs": false,
@@ -64,7 +61,7 @@
     "python_version": "3.11",
     "repo_url": "https://github.com/jcook3701/ansible-galaxy-cookiecutter",
     "template_type": "ansible",
-    "theme": "just-the-docs/just-the-docs@v0.11.0",
+    "theme": "just-the-docs/just-the-docs@v0.12.0",
     "timezone": "America/Los_Angeles",
     "twitter_username": "",
     "version": "0.1.1"

@@ -36,8 +36,3 @@ to discuss corporate signing authority or have questions about signature
 data, contact the Project through the maintainers at
 [jcook3701+github@gmail.com](mailto:jcook3701+github@gmail.com).
 Do not post sensitive information in an issue or pull request.
-
-<!-- TODO: Think about creating a mailing list policy.
-
-For more information on email lists, please see [Mailing List Policy]()
--->

@@ -306,7 +306,7 @@ nutrimatic-readme: ## Automated documentation assistant for Jinja and Jekyll tem
 
 jekyll-build: ## A Ruby-based static site generator for project documentation.
 	$(AT)echo "Running 🚀 Building Jekyll site in $(DOCS_DIR)..."
-	$(AT)$(JEKYLL) all
+	$(AT)$(JEKYLL) -j1 all
 	$(AT)echo "✅ Jekyll build complete!"
 
 jekyll-serve: ## A Ruby-based static site generator for project documentation.
@@ -633,6 +633,7 @@ pre-release:
 ruby-install:
 	$(AT)$(MAKE) -C "$(JEKYLL_DIR)" ruby-install
 jekyll: jekyll-build
+nutrimatic-readme: jekyll-build
 run-docs: jekyll-serve
 .PHONY: build-docs
 build-docs: jekyll nutrimatic-readme

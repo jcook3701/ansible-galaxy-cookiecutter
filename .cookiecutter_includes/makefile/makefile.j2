@@ -24,7 +24,7 @@
 {% import '.cookiecutter_includes/makefile/components.j2' as components with context %}
 {% import '.cookiecutter_includes/makefile/compatibility.j2' as compatibility with context %}
 
-{%- macro create(ns) -%}
+{%- macro create(ns, include_tool_versions=true) -%}
     {#
         Generates project Makefile file.
 
@@ -84,7 +84,9 @@ TOML_FILE_LIST := 	( \
 	{# Clean Section #}
 	{{- clean.actions(ns) }}
 	{# Version Section #}
+    {%- if include_tool_versions -%}
     {{- components.render_version(ns) -}}
+    {%- endif -%}
 	{# Help Section #}
     {{- components.render_help(ns) -}}
 {%- endmacro -%}

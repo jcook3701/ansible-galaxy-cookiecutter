@@ -7,6 +7,7 @@
 ### 🚀 Added
 
 - Standardize CLA, changelog automation, and Dependabot
+- Reconcile parent registry and standardize CLA
 
 ### ⚙️  Miscellaneous
 

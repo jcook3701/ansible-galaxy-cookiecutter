@@ -1,0 +1,162 @@
+{# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+SPDX-License-Identifier: AGPL-3.0-or-later #}
+{%- import '.cookiecutter_includes/registry/utils.j2' as registry with context -%}
+
+{# Collection-specific registration over the shared registry. Keep the root
+   generator's own registry untouched, and preserve collection target names. #}
+{% macro configure(ns) -%}
+    {%- do ns.settings.update({
+        "collection": {
+            "_title": "Ansible Galaxy Settings",
+            "_icon": "🪐",
+            "namespace": {"val": cookiecutter.__namespace, "label": "GALAXY_NAMESPACE"},
+            "collection": {"val": cookiecutter.__project_name, "label": "GALAXY_COLLECTION"},
+            "package": {"val": "$(GALAXY_NAMESPACE).$(GALAXY_COLLECTION)", "label": "GALAXY_PACKAGE_NAME"},
+            "version": {"val": "$(VERSION)", "label": "GALAXY_VERSION"},
+            "author": {"val": "$(AUTHOR)", "label": "GALAXY_AUTHOR"},
+            "release": {"val": "$(RELEASE)", "label": "GALAXY_RELEASE"},
+            "path": {"val": "$(PROJECT_ROOT)", "label": "GALAXY_PATH"},
+            "tarball": {"val": "$(GALAXY_NAMESPACE)-$(GALAXY_COLLECTION)-*.tar.gz", "label": "TARBALL"},
+            "artifact": {"val": "$(GALAXY_NAMESPACE)-$(GALAXY_COLLECTION)-$(GALAXY_VERSION).tar.gz", "label": "GALAXY_ARTIFACT"}
+        }
+    }) -%}
+    {%- do ns.settings.dirs.update({
+        "playbooks": {"val": "$(PROJECT_ROOT)/playbooks", "label": "PLAYBOOKS_DIR"},
+        "plugins": {"val": "$(SRC_DIR)", "label": "PLUGINS_DIR"},
+        "roles": {"val": "$(PROJECT_ROOT)/roles", "label": "ROLES_DIR"},
+        "tests": {"val": "$(TEST_DIR)", "label": "TESTS_DIR"},
+        "sphinx": {"val": "$(DOCS_DIR)/sphinx", "label": "SPHINX_DIR"},
+        "jekyll": {"val": "$(DOCS_DIR)/jekyll", "label": "JEKYLL_DIR"},
+        "jekyll_sphinx": {"val": "$(JEKYLL_DIR)/sphinx", "label": "JEKYLL_SPHINX_DIR"},
+        "autodoc": {"val": "$(JEKYLL_DIR)/ansible-docs", "label": "JEKYLL_AUTODOC_DIR"},
+        "release_dir": {"val": "$(CHANGELOG_DIR)/releases", "label": "CHANGELOG_RELEASE_DIR"}
+    }) -%}
+    {%- do ns.settings.files.update({
+        "autodoc_readme": {"val": "$(JEKYLL_AUTODOC_DIR)/ansible-autodoc.md", "label": "AUTODOC_README_FILE"},
+        "changelog": {"val": "$(CHANGELOG_DIR)/changelog.yml", "label": "CHANGELOG_FILE"}
+    }) -%}
+    {%- do ns.settings.python_settings.update({"dev_tools": {"val": ".[tools]", "label": "DEV_TOOLS"}}) -%}
+
+    {# Specialize existing shared targets instead of shadowing their recipes. #}
+    {%- for entry in ns.active_tools -%}
+        {%- set cfg = entry.config -%}
+        {%- if cfg.id == "galaxy-init" -%}
+            {%- do cfg.update({"custom_shell": "$(ANSIBLE_GALAXY) collection init \"$(GALAXY_PACKAGE_NAME)\""}) -%}
+        {%- elif cfg.id == "galaxy-build" -%}
+            {%- do cfg.update({"args": "collection build \"$(GALAXY_PATH)\" --force"}) -%}
+        {%- elif cfg.id == "galaxy-install" -%}
+            {%- do cfg.update({
+                "custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" && $(ANSIBLE_GALAXY) collection install \"$(GALAXY_ARTIFACT)\" --pre --force",
+                "description": "Install the local collection archive.",
+                "start_msg": "📦 Installing the local collection archive...",
+                "end_msg": "✅ Collection installed!"
+            }) -%}
+        {%- elif cfg.id == "galaxy-publish" -%}
+            {%- do cfg.update({"custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" && $(ANSIBLE_GALAXY) collection publish \"$(GALAXY_ARTIFACT)\""}) -%}
+        {%- elif cfg.id == "ansible-lint" -%}
+            {%- do cfg.update({"id": "ansible-lint-check", "command": "$(ACTIVATE) && pre-commit",
+                "custom_shell": "$(call run_ci_safe, $(ANSIBLE_LINT) run ansible-lint --all-files --hook-stage manual)"}) -%}
+        {%- elif cfg.id == "pip-install" -%}
+            {%- do cfg.update({"args": "install --upgrade pip setuptools wheel && $(PIP) install -e \"$(DEV_DEPS)\" && $(PIP) install -e \"$(DEV_TOOLS)\" && $(PIP) install -e \"$(DEV_DOCS)\""}) -%}
+        {%- elif cfg.id == "nutrimatic-readme" -%}
+            {# The site excludes README.md; override only Nutri-Matic's temporary build. #}
+            {%- do cfg.update({"args": "build readme \"$(JEKYLL_DIR)\" \"$(README_FILE)\" --tmp-dir \"$(README_GEN_DIR)\" --jekyll-cmd 'printf \"%s\\n\" \"include: [README.md]\" \"markdown_ext: markdown\" > .readme-config.yml && bundle exec jekyll build --quiet --config _config.yml,.readme-config.yml'"}) -%}
+        {%- elif cfg.id == "deptry-check" -%}
+            {%- do cfg.update({"args": "--optional-dependencies-dev-groups dev,tools,docs $(SRC_DIR)"}) -%}
+        {%- elif cfg.id == "black-check" -%}
+            {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(BLACK) --check $(SRC_DIR) $(TEST_DIR))"}) -%}
+        {%- elif cfg.id == "black-fix" -%}
+            {%- do cfg.update({"args": "$(SRC_DIR) $(TEST_DIR)"}) -%}
+        {%- elif cfg.id == "pip-audit-run" -%}
+            {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(PIP_AUDIT))"}) -%}
+        {%- elif cfg.id == "codespell-check" -%}
+            {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(CODESPELL))"}) -%}
+        {%- elif cfg.id == "mypy-check" -%}
+            {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(MYPY) '.')"} ) -%}
+        {%- elif cfg.id == "pytest-run" -%}
+            {%- do cfg.update({"custom_shell": "$(call run_ci_safe, $(PYTEST) --suppress-no-test-exit-code)"}) -%}
+        {%- elif cfg.id == "tomllint-check" -%}
+            {%- do cfg.update({"custom_shell": "find \"$(PROJECT_ROOT)\" -name '*.toml' ! -path \"$(VENV_DIR)/*\" -print0 | xargs -0 -r -n 1 $(TOMLLINT)"}) -%}
+        {%- elif cfg.id == "yamllint-check" -%}
+            {%- do cfg.update({"args": "."}) -%}
+        {%- elif cfg.id == "ruff-lint-check" -%}
+            {%- do cfg.update({"args": "check $(SRC_DIR) $(TEST_DIR)"}) -%}
+        {%- elif cfg.id == "ruff-lint-fix" -%}
+            {%- do cfg.update({"args": "check --fix --show-files $(SRC_DIR) $(TEST_DIR)"}) -%}
+        {%- endif -%}
+    {%- endfor -%}
+
+    {%- do registry.register_tool(ns, {
+        "id": "galaxy-importer", "name": "Galaxy importer", "group": ns.pkg_groups.pkg,
+        "command": "$(PYTHON) -m galaxy_importer.main",
+        "description": "Validate the local collection archive.",
+        "modes": {"import": {"id": "galaxy-import", "args": "\"$(GALAXY_ARTIFACT)\""}}
+    }) -%}
+    {%- do registry.register_tool(ns, {
+        "id": "antsibull-changelog", "name": "Antsibull changelog", "group": ns.pkg_groups.changelogs,
+        "command": "$(ACTIVATE) && antsibull-changelog",
+        "description": "Manage collection changelog fragments and releases.",
+        "modes": {
+            "lint": {"id": "changelog-lint", "args": "lint"},
+            "release": {"id": "changelog", "requires": ["changelog-lint"], "custom_shell": "$(ANTSIBULL_CHANGELOG) release --version $(GALAXY_VERSION) $(CHANGELOG_RELEASE_ARGS) && $(ANTSIBULL_CHANGELOG) generate"},
+            "generate": {"id": "update-changelog", "args": "generate"}
+        }
+    }) -%}
+    {%- do registry.register_tool(ns, {
+        "id": "autodoc", "name": "Ansible autodoc", "group": ns.pkg_groups.docs,
+        "command": "$(ACTIVATE) && ansible-autodoc",
+        "description": "Build Ansible collection documentation.",
+        "modes": {
+            "hack": {"id": "autodoc-hack", "custom_shell": "sed -i 's|yaml.load(yaml_file)|yaml.load(yaml_file, Loader=yaml.SafeLoader)|' \"$(VENV_DIR)/lib/$(PYTHON_CMD)/site-packages/ansibleautodoc/Annotation.py\""},
+            "build": {"id": "autodoc", "aggregate": false, "custom_shell": "$(AUTODOC) \"$(GALAXY_PATH)\" -o \"$(JEKYLL_AUTODOC_DIR)\" && mv \"$(JEKYLL_AUTODOC_DIR)/README.md\" \"$(AUTODOC_README_FILE)\"\n\t$(AT)$(MAKE) autodocs-front-matter"},
+            "front-matter": {"id": "autodocs-front-matter", "custom_shell": "$(PYTHON) -m nutrimatic build add-yaml-front-matter \"$(JEKYLL_AUTODOC_DIR)\" --project $(GALAXY_PACKAGE_NAME)"}
+        }
+    }) -%}
+    {%- do registry.register_tool(ns, {
+        "id": "yamlfixer", "name": "YAML fixer", "group": ns.pkg_groups.lint,
+        "command": "$(ACTIVATE) && yamlfixer",
+        "description": "Check YAML formatting without changing files.",
+        "modes": {"fix": {"id": "yaml-formatter-fix", "aggregate": false,
+            "custom_shell": "$(ACTIVATE) && find \"$(PROJECT_ROOT)\" -type f \\( -name '*.yaml' -o -name '*.yml' \\) ! -path \"$(VENV_DIR)/*\" -print0 | xargs -0 -r yamlfixer --config-file .yamllint --nochange --summary"}}
+    }) -%}
+{%- endmacro %}
+
+{% macro actions(ns) %}
+# --------------------------------------------------
+# Collection compatibility and lifecycle
+# --------------------------------------------------
+CHANGELOG_UPDATE_EXISTING ?= 0
+ifeq ($(CHANGELOG_UPDATE_EXISTING),1)
+CHANGELOG_RELEASE_ARGS := --update-existing
+endif
+
+.PHONY: list-python-folders changelog-release clean-collection-docs clean-collection-build clean-tests
+version: ## Display collection metadata
+	$(AT)echo "$(GALAXY_PACKAGE_NAME)"
+	$(AT)echo "author: $(GALAXY_AUTHOR)"
+	$(AT)echo "version: $(GALAXY_VERSION)"
+
+list-python-folders: list-folders
+python-install: pip-install
+	$(AT)$(MAKE) autodoc-hack
+git-init: git-dependency-check
+pre-commit-init: git-dependency-check
+git-release: git-dependency-check gh-dependency-check
+changelog-release: changelog
+{% if cookiecutter.add_github_docs %}
+jekyll-build: autodoc
+build-docs: autodoc
+{% endif %}
+clean-docs: clean-collection-docs
+clean-collection-docs:
+	$(AT)rm -rf "$(JEKYLL_SPHINX_DIR)" "$(JEKYLL_AUTODOC_DIR)"
+
+clean-build: clean-collection-build
+clean-collection-build:
+	$(AT)rm -f $(TARBALL)
+
+clean-tests:
+	$(AT)rm -f importer_result.json
+
+clean: clean-tests
+{% endmacro %}
