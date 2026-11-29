@@ -5,7 +5,8 @@
   "__project_name": "{{ cookiecutter.project_name|lower|replace('-', '_')|replace(' ', '_') }}",
   "project_slug": "{{ cookiecutter.__namespace }}.{{ cookiecutter.__project_name }}",
   "__title": "{{ cookiecutter.namespace }} {{ cookiecutter.project_name }}",
-  "author": "Jared Cook",
+  "company": null,
+  "author": "Jared W. Cook",
   "email": "jcook3701+github@gmail.com",
   "version": "1.0.0",
   "timezone": [
@@ -45,21 +46,36 @@
       "cookiecutter",
       "template",
       "automation"
-    ]
+    ],
+    "black": true,
+    "bump_my_version": true,
+    "codespell": true,
+    "deptry": true,
+    "mypy": true,
+    "nutrimatic": true,
+    "pip_audit": true,
+    "pre_commit": true,
+    "pytest": true,
+    "ruff": true,
+    "tomllint": true,
+    "yamllint": true,
+    "cookiecutter": false
   },
   "ga_tracking": "G-C7PWLWSHB9",
   "github_org": null,
   "github_username": "jcook3701",
-  "github_io": "https://{{ cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",
+  "github_io": "https://{{ cookiecutter.github_org or cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",
   "twitter_username": "",
   "linkedin_usercode": "jared-cook-b3585a114",
   "buymeacoffee_username": "jcook3701",
-  "repo_url": "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
+  "repo_url": "https://github.com/{{ cookiecutter.github_org or cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
   "theme": [
+    "just-the-docs/just-the-docs@v0.12.0",
     "just-the-docs/just-the-docs@v0.11.0",
     "pmarsceill/just-the-docs",
     "carlosperate/jekyll-theme-rtd"
   ],
+  "changelog": "antsibull",
   "template_type": [
     "ansible"
   ],
@@ -78,12 +94,36 @@
   "_extensions": [
     "jinja2.ext.do",
     "jinja2.ext.loopcontrols",
-    "jinja2_time.TimeExtension"
+    "jinja2_time.TimeExtension",
+    "cookiecutter_template_source.TemplateSourceExtension"
   ],
   "_jinja2_env_vars": {
     "lstrip_blocks": true,
     "trim_blocks": true
   },
   "add_github_docs": true,
-  "add_sphinx_docs": true
+  "add_sphinx_docs": true,
+  "__gcc": {},
+  "__ruby": {
+    "jekyll": true
+  },
+  "__rust": {
+    "git_cliff": false
+  },
+  "__typescript": {},
+  "__ansible": {
+    "galaxy": true,
+    "lint": true,
+    "molecule": false
+  },
+  "__tools": {
+    "git": true,
+    "github": true,
+    "docker": false,
+    "podman": false
+  },
+  "_ros2": {},
+  "_is_template_generator": false,
+  "add_community_health_files": true,
+  "add_pre_commit": true
 }

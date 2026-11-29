@@ -1,0 +1,189 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Verify the specialized collection lifecycle and generated files."""
+
+import hashlib
+import json
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+from cookiecutter.main import cookiecutter
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("ci", [True, False])
+def test_collection_runtime(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ci: bool
+) -> None:
+    """Preserve specialized files while the shared hook seeds collection directories."""
+    if ci:
+        monkeypatch.setenv("CI", "true")
+    else:
+        monkeypatch.delenv("CI", raising=False)
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    project = Path(
+        cookiecutter(
+            str(ROOT),
+            no_input=True,
+            output_dir=str(tmp_path / "output"),
+            extra_context={
+                "project_name": "Test Collection",
+                "namespace": "example",
+                "description": 'A "quoted" collection',
+                "add_github_docs": False,
+                "add_sphinx_docs": False,
+                "_hooks": {
+                    "post_gen_make_cmds": dict.fromkeys(
+                        (
+                            "python-install",
+                            "git-init",
+                            "pre-commit-init",
+                            "changelog",
+                            "build-docs",
+                        ),
+                        False,
+                    )
+                },
+            },
+        )
+    )
+    assert project.name == "example.test_collection"
+    for folder in (
+        "roles",
+        "playbooks",
+        "plugins/modules",
+        "tests/units/plugins",
+        "tests/integration/targets",
+        "changelogs/fragments",
+    ):
+        assert (project / folder).is_dir()
+    for name in (
+        "galaxy.yml",
+        "Makefile",
+        "README.md",
+        "LICENSE.md",
+        "meta/runtime.yml",
+    ):
+        assert (project / name).is_file()
+    assert not (project / "STARTER.md").exists()
+    assert not (project / ".git").exists()
+    assert not (project / ".venv").exists()
+    assert not (home / ".config/nutri-matic").exists()
+    with (project / "pyproject.toml").open("rb") as stream:
+        assert tomllib.load(stream)["project"]["description"] == 'A "quoted" collection'
+    context = json.loads((project / "docs/cookiecutter_input.json").read_text())
+    assert context["project_slug"] == "example.test_collection"
+    makefile = (project / "Makefile").read_text()
+    for target in (
+        "galaxy-build",
+        "galaxy-install",
+        "galaxy-publish",
+        "autodoc",
+        "changelog-lint",
+    ):
+        assert f"{target}:" in makefile
+    result = subprocess.run(
+        ["make", "-n", "galaxy-build", "ACTIVATE=true"],
+        cwd=project,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "collection build" in result.stdout
+
+
+def test_relative_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A relative CLI source resolves to the template, not the output directory."""
+    monkeypatch.setenv("CI", "true")
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "cookiecutter",
+            ".",
+            "--no-input",
+            "--output-dir",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert (tmp_path / "jcook3701.ansible_galaxy_collection" / "roles").is_dir()
+
+
+def test_generated_registry_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preserve specialized collection targets and versioned CLA publication."""
+    monkeypatch.setenv("CI", "true")
+    project = Path(
+        cookiecutter(
+            str(ROOT),
+            no_input=True,
+            output_dir=str(tmp_path),
+            extra_context={
+                "namespace": "example",
+                "project_name": "Test Collection",
+                "github_org": "example-org",
+            },
+        )
+    )
+    makefile = (project / "Makefile").read_text()
+    assert "GALAXY_ARTIFACT := " in makefile
+    assert "SRC_DIR := $(PROJECT_ROOT)/plugins" in makefile
+    assert "jekyll-build: sphinx" in makefile
+    assert "jekyll-build: autodoc" in makefile
+    assert "nutrimatic-readme: jekyll-build" in makefile
+    assert "include: [README.md]" in makefile
+    assert "markdown_ext: markdown" in makefile
+    assert "$(MAKE) galaxy-build" in makefile
+    assert "$(MAKE) changelog" in makefile
+    assert "CHANGELOG_UPDATE_EXISTING ?= 0" in makefile
+    assert "--suppress-no-test-exit-code" in makefile
+    assert "install -e" in makefile and "$(DEV_TOOLS)" in makefile
+    assert "pre-commit run ansible-lint" in makefile or (
+        "$(ANSIBLE_LINT) run ansible-lint" in makefile
+    )
+    dry_run = subprocess.run(
+        [
+            "make",
+            "-n",
+            "galaxy-build",
+            "galaxy-install",
+            "galaxy-import",
+            "galaxy-publish",
+            "changelog",
+            "update-changelog",
+        ],
+        cwd=project,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "overriding recipe" not in dry_run.stderr
+    assert 'collection install "example-test_collection-1.0.0.tar.gz"' in dry_run.stdout
+    assert 'collection publish "example-test_collection-1.0.0.tar.gz"' in dry_run.stdout
+    assert (
+        'galaxy_importer.main "example-test_collection-1.0.0.tar.gz"' in dry_run.stdout
+    )
+    assert "antsibull-changelog release --version 1.0.0" in dry_run.stdout
+    manifest = (project / "galaxy.yml").read_text()
+    assert "https://github.com/example-org/example.test_collection" in manifest
+    assert "/blob/main/README.md" in manifest
+    agreement = (project / "cla/v2/agreement.md").read_bytes()
+    digest = hashlib.sha1(
+        f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
+    ).hexdigest()
+    workflow = (project / ".github/workflows/cla.yml").read_text()
+    assert digest in workflow
+    assert "CLA_AGREEMENT_BLOB_SHA" not in workflow
+    assert (project / "cla/v2/privacy.md").is_file()
+    assert not (project / "cla/v2/signatures.json").exists()
