@@ -11,6 +11,7 @@
 - Migrate repository configuration to cookscodeinc
 - Automate local collection development and galaxy publishing
 - Add standardized Molecule testing infrastructure
+- Import shared spelling dictionary
 
 ### 🐛 Fixed
 
@@ -219,6 +220,9 @@ feat: automate local collection development and Galaxy publishing
 - Merge pull request #38 from cookscodeinc/feat-016
 
 feat: Complete collection infrastructure reconciliation
+- Merge pull request #40 from cookscodeinc/feat-017
+
+feat: Centralize shared spelling and dependency updates
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
