@@ -13,6 +13,7 @@
 ### 🐛 Fixed
 
 - Complete Ansible registry and documentation reconciliation
+- Preserve branch protections with dedicated CLA storage
 
 ### ⚙️  Miscellaneous
 
