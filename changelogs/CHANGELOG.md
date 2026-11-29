@@ -14,6 +14,7 @@
 
 - Complete Ansible registry and documentation reconciliation
 - Preserve branch protections with dedicated CLA storage
+- Complete CLA regression test type annotations
 
 ### ⚙️  Miscellaneous
 
@@ -200,6 +201,9 @@ feat: reconcile Ansible collection registry and documentation
 - Merge pull request #29 from cookscodeinc/feat-012
 
 feat: migrate repository configuration to cookscodeinc
+- Merge pull request #31 from cookscodeinc/feat-013
+
+Preserve branch protections with dedicated CLA storage
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init

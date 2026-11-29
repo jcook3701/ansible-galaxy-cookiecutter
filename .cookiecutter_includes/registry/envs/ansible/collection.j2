@@ -60,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later #}
             {%- do cfg.update({"args": "install --upgrade pip setuptools wheel && $(PIP) install -e \"$(DEV_DEPS)\" && $(PIP) install -e \"$(DEV_TOOLS)\" && $(PIP) install -e \"$(DEV_DOCS)\""}) -%}
         {%- elif cfg.id == "nutrimatic-readme" -%}
             {# The site excludes README.md; override only Nutri-Matic's temporary build. #}
-            {%- do cfg.update({"args": "build readme \"$(JEKYLL_DIR)\" \"$(README_FILE)\" --tmp-dir \"$(README_GEN_DIR)\" --jekyll-cmd 'printf \"%s\\n\" \"include: [README.md]\" \"markdown_ext: markdown\" > .readme-config.yml && bundle exec jekyll build --quiet --config _config.yml,.readme-config.yml'"}) -%}
+            {%- do cfg.update({"args": "build readme \"$(JEKYLL_DIR)\" \"$(README_FILE)\" --tmp-dir \"$(README_GEN_DIR)\" --jekyll-cmd 'printf \"%s\\n\" \"include: [README.md]\" \"markdown_ext: markdown\" > .readme-config.yml && BUNDLE_GEMFILE=\"$(JEKYLL_DIR)/Gemfile\" bundle exec jekyll build --quiet --config _config.yml,.readme-config.yml'"}) -%}
         {%- elif cfg.id == "deptry-check" -%}
             {%- do cfg.update({"args": "--optional-dependencies-dev-groups dev,tools,docs $(SRC_DIR)"}) -%}
         {%- elif cfg.id == "black-check" -%}

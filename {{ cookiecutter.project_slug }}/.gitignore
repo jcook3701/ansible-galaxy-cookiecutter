@@ -87,3 +87,7 @@ importer_result.json
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Local documentation build dependencies and temporary README workspace
+/vendor/
+/docs/jekyll/tmp_readme/

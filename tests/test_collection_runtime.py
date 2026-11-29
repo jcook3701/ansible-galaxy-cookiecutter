@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 from cookiecutter.main import cookiecutter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +145,7 @@ def test_generated_registry_contract(
     assert "nutrimatic-readme: jekyll-build" in makefile
     assert "include: [README.md]" in makefile
     assert "markdown_ext: markdown" in makefile
+    assert 'BUNDLE_GEMFILE="$(JEKYLL_DIR)/Gemfile"' in makefile
     assert "$(MAKE) galaxy-build" in makefile
     assert "$(MAKE) changelog" in makefile
     assert "CHANGELOG_UPDATE_EXISTING ?= 0" in makefile
@@ -178,6 +180,25 @@ def test_generated_registry_contract(
     manifest = (project / "galaxy.yml").read_text()
     assert "https://github.com/example-org/example.test_collection" in manifest
     assert "/blob/main/README.md" in manifest
+    assert {"vendor", "collections", ".ansible"} <= set(
+        yaml.safe_load(manifest)["build_ignore"]
+    )
+    changelog = yaml.safe_load(
+        (project / ".github/workflows/generate_changelog.yml").read_text()
+    )
+    assert changelog["permissions"] == {"contents": "read"}
+    assert changelog[True]["pull_request"]["branches"] == ["develop", "main"]
+    assert "changelog-fragments" in changelog["jobs"]
+    assert "pull_request_target" not in changelog[True]
+    assert (project / "changelogs/README.md").is_file()
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "tests/test_changelog_fragment.py"],
+        cwd=project,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "11 passed" in result.stdout
     agreement = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
