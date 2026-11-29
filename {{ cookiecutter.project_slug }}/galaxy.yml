@@ -48,6 +48,9 @@ build_ignore:
   - "importer_result.json"
   - "tests"
   - "docs"
+  - "vendor"
+  - "collections"
+  - ".ansible"
   - ".venv"
   - "Makefile"
 
