@@ -24,7 +24,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ansible-galaxy-cookiecutter"
 version = "0.1.1"
-description = "**Ansible Galaxy cookiecutter** template + integration with **[Github docs template](https://github.com/jcook3701/github-docs-cookiecutter)** (github-docs-cookiecutter) generation."
+description = "**Ansible Galaxy cookiecutter** template + integration with **[Github docs template](https://github.com/cookscodeinc/github-docs-cookiecutter)** (github-docs-cookiecutter) generation."
 authors = [
     { name="Jared W. Cook", email="jcook3701+github@gmail.com" }
 ]
@@ -49,9 +49,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/jcook3701/ansible-galaxy-cookiecutter"
-Repository = "https://github.com/jcook3701/ansible-galaxy-cookiecutter"
-Documentation = "https://github.com/jcook3701/ansible-galaxy-cookiecutter/docs/jekyll"
+Homepage = "https://github.com/cookscodeinc/ansible-galaxy-cookiecutter"
+Repository = "https://github.com/cookscodeinc/ansible-galaxy-cookiecutter"
+Documentation = "https://github.com/cookscodeinc/ansible-galaxy-cookiecutter/docs/jekyll"
 
 [project.optional-dependencies]
 dev = [
