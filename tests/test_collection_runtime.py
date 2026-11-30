@@ -89,7 +89,7 @@ def test_collection_runtime(
     assert lint["rev"] == "v26.11.1"
     assert lint["hooks"][0]["language_version"] == "python3.11"
     assert lint["hooks"][0]["additional_dependencies"] == [
-        "ansible-core>=2.16.19,!=2.17.*",
+        "ansible-core>=2.16.19,<2.20,!=2.17.*",
         "ansible",
     ]
     context = json.loads((project / "docs/cookiecutter_input.json").read_text())
