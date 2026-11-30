@@ -223,6 +223,32 @@ feat: Complete collection infrastructure reconciliation
 - Merge pull request #40 from cookscodeinc/feat-017
 
 feat: Centralize shared spelling and dependency updates
+- Merge pull request #28 from jcook3701/develop
+
+feat: promote Ansible collection reconciliation
+- Initialize contribution signature storage
+- Merge pull request #30 from cookscodeinc/develop
+
+feat: promote organization repository configuration
+- Merge pull request #32 from cookscodeinc/develop
+
+Promote protected CLA V2 storage
+- Merge protected main history into collection promotion
+- Merge pull request #35 from cookscodeinc/promotion/feat-014
+
+fix: promote collection tooling with protected branch ancestry
+- Reconcile protected main ancestry for local development promotion
+- Merge pull request #37 from cookscodeinc/promotion/feat-015
+
+feat: promote local development and Galaxy publishing
+- Reconcile promotion history without changing reviewed source
+- Merge pull request #39 from cookscodeinc/promote/ansible-galaxy-cookiecutter-5860cc9
+
+feat: Promote verified project updates
+- Reconcile production branch history
+- Merge pull request #42 from cookscodeinc/feat-018
+
+chore: Reconcile production branch history
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
