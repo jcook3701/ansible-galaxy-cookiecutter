@@ -255,6 +255,7 @@ def test_generated_registry_contract(
             "tests/test_changelog_fragment.py",
             "tests/test_collection_dev.py",
             "tests/test_galaxy_release.py",
+            "tests/test_github_release.py",
             "tests/test_molecule_coverage.py",
         ],
         cwd=project,
@@ -262,7 +263,7 @@ def test_generated_registry_contract(
         capture_output=True,
         text=True,
     )
-    assert "30 passed" in result.stdout
+    assert "42 passed" in result.stdout
     agreement = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
