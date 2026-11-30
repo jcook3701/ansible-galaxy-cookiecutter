@@ -53,7 +53,7 @@ native Galaxy CLI. The Galaxy publishing job does not commit, tag or create
 GitHub releases.
 
 For public GitHub repositories, optionally set the repository Actions variable
-GITHUB_RELEASE_AUTO_PUBLISH to true alongside GALAXY_AUTO_PUBLISH.
+GH_RELEASE_AUTO_PUBLISH to true alongside GALAXY_AUTO_PUBLISH.
 The second release job uses the built-in GitHub token to mirror the exact
 published Galaxy archive and its SHA-256 checksum to GitHub Releases. It
 verifies the archive against the approved main commit before creating a

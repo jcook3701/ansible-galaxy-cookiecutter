@@ -13,6 +13,7 @@
 - Add standardized Molecule testing infrastructure
 - Import shared spelling dictionary
 - Add containerized documentation preview
+- Prepare initial collection release and GitHub distribution
 
 ### 🐛 Fixed
 

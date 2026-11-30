@@ -162,7 +162,7 @@ def assert_development_contract(project: Path, makefile: str) -> None:
     assert "GALAXY_AUTO_PUBLISH" in release["jobs"]["publish"]["if"]
     mirror = release["jobs"]["github-release"]
     assert mirror["needs"] == "publish"
-    assert "GITHUB_RELEASE_AUTO_PUBLISH" in mirror["if"]
+    assert "GH_RELEASE_AUTO_PUBLISH" in mirror["if"]
     assert mirror["permissions"] == {"contents": "write"}
     assert mirror["runs-on"] == "ubuntu-latest"
     assert (project / ".github/scripts/github_release.py").is_file()

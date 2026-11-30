@@ -153,11 +153,12 @@ def test_already_mirrored_version_is_never_rebuilt(tmp_path: Path) -> None:
 
 
 def test_existing_release_requires_matching_tag_and_assets(tmp_path: Path) -> None:
+    assets = [{"name": NAME}, {"name": NAME + ".sha256"}]
     record = {
         "draft": False,
         "prerelease": False,
         "body": f"Source commit: `{COMMIT}`",
-        "assets": [{"name": NAME}, {"name": NAME + ".sha256"}],
+        "assets": assets,
     }
     with patch.dict(
         GLOBALS, {"remote_tag": MagicMock(return_value=OTHER), "run": MagicMock()}
@@ -167,7 +168,7 @@ def test_existing_release_requires_matching_tag_and_assets(tmp_path: Path) -> No
                 REPO, "v1.0.0", record, METADATA, tmp_path / "existing"
             )
         GLOBALS["run"].assert_not_called()
-    record["assets"].pop()
+    assets.pop()
     with patch.dict(
         GLOBALS, {"remote_tag": MagicMock(return_value=COMMIT), "run": MagicMock()}
     ):
