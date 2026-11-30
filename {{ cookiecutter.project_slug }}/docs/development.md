@@ -58,6 +58,8 @@ The second release job uses the built-in GitHub token to mirror the exact
 published Galaxy archive and its SHA-256 checksum to GitHub Releases. It
 verifies the archive against the approved main commit before creating a
 version tag and release. Existing releases and tags are never overwritten.
+Temporary Galaxy metadata HTTP 404 responses are retried up to eight times
+at 15-second intervals; other HTTP errors and invalid metadata fail immediately.
 Retries verify existing assets or safely resume a missing GitHub release;
 a source or tag mismatch stops publication. No separate package registry,
 personal GitHub token or Actions artifact storage is required.

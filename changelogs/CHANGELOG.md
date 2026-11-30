@@ -26,6 +26,7 @@
 - Update shared dependency versions
 - Correct documentation preview permissions
 - Preserve Python compatibility for Ansible lint
+- Correct release workflow validation
 
 ### ⚙️  Miscellaneous
 
@@ -259,6 +260,9 @@ feat: Add containerized documentation preview
 - Merge pull request #45 from cookscodeinc/feat-020
 
 fix: Preserve Python compatibility for Ansible lint
+- Merge pull request #47 from cookscodeinc/feat-021
+
+feat: Prepare initial collection release and GitHub distribution
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init

@@ -8,8 +8,10 @@ import json
 import runpy
 import sys
 import tarfile
+from email.message import Message
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 import pytest
 
@@ -177,3 +179,60 @@ def test_existing_release_requires_matching_tag_and_assets(tmp_path: Path) -> No
                 REPO, "v1.0.0", record, METADATA, tmp_path / "existing"
             )
         GLOBALS["run"].assert_not_called()
+
+
+def metadata_response() -> MagicMock:
+    """Return the expected public metadata with the authoritative archive URL."""
+    data = {
+        "version": "1.0.0",
+        "artifact": {
+            "filename": NAME,
+            "sha256": METADATA["sha256"],
+            "size": METADATA["size"],
+        },
+        "download_url": (
+            "https://galaxy.ansible.com/api/v3/plugin/ansible/content/"
+            f"published/collections/artifacts/{NAME}"
+        ),
+    }
+    response = MagicMock()
+    response.__enter__.return_value = io.BytesIO(json.dumps(data).encode())
+    return response
+
+
+def metadata_error(status: int) -> HTTPError:
+    return HTTPError("https://example.invalid", status, "error", Message(), None)
+
+
+def test_metadata_retries_until_visible() -> None:
+    request = MagicMock(
+        side_effect=[metadata_error(404), metadata_error(404), metadata_response()]
+    )
+    pause = MagicMock()
+    with patch.dict(GLOBALS, {"urlopen": request, "sleep": pause}):
+        result = POLICY["published_artifact"]("example", "demo", "1.0.0")
+    assert result["sha256"] == METADATA["sha256"]
+    assert request.call_count == 3
+    assert pause.call_count == 2
+    pause.assert_called_with(15)
+
+
+def test_metadata_retries_are_bounded() -> None:
+    request = MagicMock(side_effect=metadata_error(404))
+    pause = MagicMock()
+    with patch.dict(GLOBALS, {"urlopen": request, "sleep": pause}):
+        with pytest.raises(HTTPError, match="404"):
+            POLICY["published_artifact"]("example", "demo", "1.0.0")
+    assert request.call_count == 9
+    assert pause.call_count == 8
+
+
+@pytest.mark.parametrize("status", [401, 403, 500])
+def test_metadata_other_errors_fail_immediately(status: int) -> None:
+    request = MagicMock(side_effect=metadata_error(status))
+    pause = MagicMock()
+    with patch.dict(GLOBALS, {"urlopen": request, "sleep": pause}):
+        with pytest.raises(HTTPError, match=str(status)):
+            POLICY["published_artifact"]("example", "demo", "1.0.0")
+    request.assert_called_once()
+    pause.assert_not_called()
