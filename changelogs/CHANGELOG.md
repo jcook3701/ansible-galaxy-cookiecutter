@@ -12,6 +12,7 @@
 - Automate local collection development and galaxy publishing
 - Add standardized Molecule testing infrastructure
 - Import shared spelling dictionary
+- Add containerized documentation preview
 
 ### 🐛 Fixed
 
