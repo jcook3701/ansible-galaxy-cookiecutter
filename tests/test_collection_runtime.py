@@ -264,6 +264,11 @@ def test_generated_registry_contract(
         text=True,
     )
     assert "42 passed" in result.stdout
+    assert_generated_cla(project)
+
+
+def assert_generated_cla(project: Path) -> None:
+    """Verify generated CLA agreement integrity and workflow configuration."""
     agreement = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
@@ -271,5 +276,17 @@ def test_generated_registry_contract(
     workflow = (project / ".github/workflows/cla.yml").read_text()
     assert digest in workflow
     assert "CLA_AGREEMENT_BLOB_SHA" not in workflow
+    workflow = yaml.safe_load(workflow)
+    job = workflow["jobs"]["CLAAssistant"]
+    assert job["timeout-minutes"] == 5
+    steps = job["steps"]
+    assert (
+        steps[0]["env"]["AGREEMENT_BRANCH"]
+        == "${{ github.event.repository.default_branch }}"
+    )
+    assert steps[-1]["with"]["path-to-document"] == (
+        "https://github.com/${{ github.repository }}/blob/"
+        "${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
+    )
     assert (project / "cla/v2/privacy.md").is_file()
     assert not (project / "cla/v2/signatures.json").exists()
