@@ -28,6 +28,7 @@
 - Preserve Python compatibility for Ansible lint
 - Correct release workflow validation
 - Retry Galaxy metadata before mirroring releases
+- Standardize generated CLA workflow configuration
 
 ### ⚙️  Miscellaneous
 
@@ -267,6 +268,9 @@ feat: Prepare initial collection release and GitHub distribution
 - Merge pull request #49 from cookscodeinc/feat-022
 
 fix: Retry Galaxy metadata before mirroring releases
+- Merge pull request #51 from cookscodeinc/feat-023
+
+fix: standardize generated CLA workflow configuration
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
