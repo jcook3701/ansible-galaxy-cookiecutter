@@ -11,6 +11,8 @@ import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
+from time import sleep
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import yaml
@@ -29,8 +31,17 @@ def run(*args: str) -> str:
 
 def published_artifact(namespace: str, name: str, version: str) -> dict:
     """Read the authoritative public Galaxy artifact metadata."""
-    with urlopen(version_url(namespace, name, version), timeout=30) as response:
-        data = json.load(response)
+    url = version_url(namespace, name, version)
+    for attempt in range(9):
+        try:
+            with urlopen(url, timeout=30) as response:
+                data = json.load(response)
+            break
+        except HTTPError as error:
+            if error.code != 404 or attempt == 8:
+                raise
+            print("Galaxy artifact metadata is not visible yet; retrying in 15 seconds")
+            sleep(15)
     artifact = data["artifact"]
     filename = f"{namespace}-{name}-{version}.tar.gz"
     url = (
