@@ -29,6 +29,7 @@
 - Correct release workflow validation
 - Retry Galaxy metadata before mirroring releases
 - Standardize generated CLA workflow configuration
+- Update shared spelling dictionary
 
 ### ⚙️  Miscellaneous
 
@@ -271,6 +272,9 @@ fix: Retry Galaxy metadata before mirroring releases
 - Merge pull request #51 from cookscodeinc/feat-023
 
 fix: standardize generated CLA workflow configuration
+- Merge pull request #53 from cookscodeinc/feat-024
+
+fix: update shared spelling dictionary
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
