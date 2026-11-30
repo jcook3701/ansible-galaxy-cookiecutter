@@ -64,4 +64,28 @@ jobs:
         run: |
           test -n "$ANSIBLE_GALAXY_SERVER_RELEASE_TOKEN"
           ansible-galaxy collection publish "$RUNNER_TEMP/$ARTIFACT" --server release
+  github-release:
+    needs: publish
+    if: github.ref == 'refs/heads/main' && vars.GITHUB_RELEASE_AUTO_PUBLISH == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out approved main commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install collection verification tools
+        run: >-
+          python -m pip install "ansible-core>=2.19,<2.20"
+          "antsibull-changelog>=0.34" "PyYAML>=6.0"
+      - name: Mirror verified Galaxy archive to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/github_release.py
 {% endraw %}
