@@ -13,6 +13,7 @@
 - Add standardized Molecule testing infrastructure
 - Import shared spelling dictionary
 - Add containerized documentation preview
+- Prepare initial collection release and GitHub distribution
 
 ### 🐛 Fixed
 
@@ -24,6 +25,7 @@
 - Correct collection discovery and Molecule CI integration
 - Update shared dependency versions
 - Correct documentation preview permissions
+- Preserve Python compatibility for Ansible lint
 
 ### ⚙️  Miscellaneous
 
@@ -254,6 +256,9 @@ chore: Reconcile production branch history
 - Merge pull request #43 from cookscodeinc/feat-019
 
 feat: Add containerized documentation preview
+- Merge pull request #45 from cookscodeinc/feat-020
+
+fix: Preserve Python compatibility for Ansible lint
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
