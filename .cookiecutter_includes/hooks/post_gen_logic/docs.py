@@ -17,6 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import logging
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,6 +26,29 @@ from typing import Any
 from cookiecutter.main import cookiecutter
 
 logger = logging.getLogger(__name__)
+
+
+def normalize_jekyll_version(root: Path, version: str) -> None:
+    """Keep newly generated collection documentation version-bearing files aligned."""
+    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
+        raise ValueError("Expected a stable collection version")
+    makefile = root / "Makefile"
+    config = root / "_config.yml"
+    text = makefile.read_text()
+    if re.search(r"^VERSION\s*[:?+!]?=", text, re.MULTILINE):
+        values = re.findall(
+            r"""^VERSION\s*:=\s*["']?([0-9.]+)["']?[ \t]*$""", text, re.MULTILINE
+        )
+        if values != [version]:
+            raise ValueError("Inconsistent generated Jekyll Makefile version")
+    else:
+        text = f'VERSION := "{version}"\n\n' + text
+    values = re.findall(
+        r"""^version:\s*["']?([0-9.]+)["']?[ \t]*$""", config.read_text(), re.MULTILINE
+    )
+    if values != [version]:
+        raise ValueError("Inconsistent generated Jekyll site version")
+    makefile.write_text(text)
 
 
 def generate_docs_templates(
@@ -128,6 +152,7 @@ def generate_docs_templates(
                 target.rmdir()
             shutil.move(str(generated), str(target))
             if key == "github" and context.get("template_type") == "ansible":
+                normalize_jekyll_version(target, str(context["version"]))
                 guide = target / "_manual/contribute/developer-guide.md"
                 if guide.is_file():
                     content = guide.read_text(encoding="utf-8")

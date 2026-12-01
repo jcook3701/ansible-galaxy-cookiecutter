@@ -143,3 +143,21 @@ new site without a lockfile, gems are resolved inside the image.</p>
 and network. Stop one preview before starting another on the same ports.
 For native development with Ruby 3.3, use <code class="language-plaintext highlighter-rouge">make -C docs/jekyll ruby-install</code> and
 <code class="language-plaintext highlighter-rouge">make -C docs/jekyll jekyll-serve</code>.</p>
+
+<h2 id="collection-release-candidates">Collection release candidates</h2>
+
+<p>New collections include a read-only Release Preparation workflow that builds
+the exact main commit, validates the archive with Galaxy Importer, installs
+it into an isolated disposable collection path without dependencies, and
+preserves the archive with its manifest and SHA-256 checksums. It does not
+publish, tag, or increment the version.</p>
+
+<p>From a clean checkout with development tools installed:</p>
+
+<div class="language-shell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">RELEASE_OUTPUT</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span><span class="s2">/candidate"</span> make package-galaxy
+</code></pre></div></div>
+
+<p>The candidate is built from committed source only, not ignored local files.
+The existing manual <code class="language-plaintext highlighter-rouge">galaxy-build</code>, <code class="language-plaintext highlighter-rouge">galaxy-publish</code>, and <code class="language-plaintext highlighter-rouge">galaxy-install</code>
+targets and automatic publication guard remain unchanged. Publication and
+version changes require separate review. Build dependencies are not locked.</p>
