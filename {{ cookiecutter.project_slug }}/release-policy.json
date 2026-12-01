@@ -4,7 +4,7 @@
     "namespace": {{ cookiecutter.__namespace | tojson }},
     "collection": {{ cookiecutter.__project_name | tojson }}
   },
-  "required_pr_checks": ["Code Tests", "Dependency Check", "Format Check", "Lint Check", "Security Audit", "Spellcheck", "Typecheck"{% if cookiecutter.contribution_model == "CLA" %}, "CLAAssistant"{% endif %}],
+  "required_pr_checks": ["changelog-fragments", "Code Tests", "Dependency Check", "Format Check", "Lint Check", "Security Audit", "Spellcheck", "Typecheck"{% if cookiecutter.contribution_model == "CLA" %}, "CLAAssistant"{% endif %}],
   "required_push_workflows": [
     ".github/workflows/dependency-check.yml",
     ".github/workflows/format-check.yml",

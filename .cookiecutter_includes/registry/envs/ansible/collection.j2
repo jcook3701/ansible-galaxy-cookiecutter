@@ -195,12 +195,16 @@ clean-tests:
 clean: clean-tests
 
 # Independent package preparation; existing manual Galaxy commands remain intact.
-.PHONY: package-galaxy release-plan
+.PHONY: package-galaxy release-plan release-prepare
 package-galaxy:
 	$(AT)test -n "$$RELEASE_OUTPUT"
 	$(AT)$(PYTHON) .github/scripts/build_candidate.py --current-version $(VERSION) --output "$$RELEASE_OUTPUT"
 release-plan:
 	$(AT)python3 .github/scripts/release_plan.py --baseline "$$RELEASE_BASELINE" --published-version "$$PUBLISHED_VERSION" --current-version $(VERSION)
+
+release-prepare:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)$(PYTHON) .github/scripts/release_prepare.py --baseline "$$RELEASE_BASELINE" --published-version "$$PUBLISHED_VERSION" --current-version $(VERSION) --output "$$RELEASE_OUTPUT"
 
 # Read-only Molecule contracts and opt-in runtime scenarios.
 ROLE ?=

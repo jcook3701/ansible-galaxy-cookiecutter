@@ -161,3 +161,20 @@ publish, tag, or increment the version.</p>
 The existing manual <code class="language-plaintext highlighter-rouge">galaxy-build</code>, <code class="language-plaintext highlighter-rouge">galaxy-publish</code>, and <code class="language-plaintext highlighter-rouge">galaxy-install</code>
 targets and automatic publication guard remain unchanged. Publication and
 version changes require separate review. Build dependencies are not locked.</p>
+
+<h3 id="review-a-proposed-collection-version">Review a proposed collection version</h3>
+
+<p>On a clean numbered feature branch, use the verified published commit and
+version to generate a version patch for review. No version is changed by
+this command:</p>
+
+<div class="language-shell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">RELEASE_BASELINE</span><span class="o">=</span><span class="s2">"&lt;verified published commit&gt;"</span>
+<span class="nb">export </span><span class="nv">PUBLISHED_VERSION</span><span class="o">=</span><span class="s2">"&lt;verified published version&gt;"</span>
+<span class="nv">RELEASE_OUTPUT</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span><span class="s2">/prepared"</span> make release-prepare
+</code></pre></div></div>
+
+<p>The exact selectors cover the collection, Python metadata, Makefile,
+generator input and any generated Jekyll site. Generated Sphinx documentation
+reads the Python project version instead of maintaining an independent copy.
+Existing manual Galaxy commands remain available. Applying the version patch,
+preparing changelog release notes and publication require separate review.</p>

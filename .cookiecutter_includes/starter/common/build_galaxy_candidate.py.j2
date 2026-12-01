@@ -98,11 +98,20 @@ def build_candidate(
                 "-p",
                 directory,
                 "--no-deps",
+                "--force",
             ],
             cwd=directory,
             check=True,
             stdin=subprocess.DEVNULL,
         )
+        installed = (
+            scratch
+            / "ansible_collections"
+            / str(adapter["namespace"])
+            / str(adapter["collection"])
+        )
+        if not (installed / "MANIFEST.json").is_file():
+            raise ValueError("Isolated collection installation missing")
     return seal_built_packages(root, head, version, output)
 
 
