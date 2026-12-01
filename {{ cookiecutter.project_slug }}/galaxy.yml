@@ -55,6 +55,7 @@ build_ignore:
   - ".ansible"
   - ".venv"
   - "Makefile"
+  - "release-policy.json"
 
 repository: >-
   {{ cookiecutter.repo_url }}

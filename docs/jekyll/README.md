@@ -129,3 +129,23 @@ Press Ctrl+C to stop the server, or use `make -C docs/jekyll stop` to remove its
 and network. Stop one preview before starting another on the same ports.
 For native development with Ruby 3.3, use `make -C docs/jekyll ruby-install` and
 `make -C docs/jekyll jekyll-serve`.
+
+
+## Collection release candidates
+
+New collections include a read-only Release Preparation workflow that builds
+the exact main commit, validates the archive with Galaxy Importer, installs
+it into an isolated disposable collection path without dependencies, and
+preserves the archive with its manifest and SHA-256 checksums. It does not
+publish, tag, or increment the version.
+
+From a clean checkout with development tools installed:
+
+```shell
+RELEASE_OUTPUT="$(mktemp -d)/candidate" make package-galaxy
+```
+
+The candidate is built from committed source only, not ignored local files.
+The existing manual `galaxy-build`, `galaxy-publish`, and `galaxy-install`
+targets and automatic publication guard remain unchanged. Publication and
+version changes require separate review. Build dependencies are not locked.

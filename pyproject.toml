@@ -55,6 +55,8 @@ Documentation = "https://github.com/cookscodeinc/ansible-galaxy-cookiecutter/doc
 
 [project.optional-dependencies]
 dev = [
+  "ansible-core>=2.19,<2.20",
+  "galaxy-importer>=0.4",
   "bump-my-version>=1.2",
   "black>=25.11",
   "bandit>=1.9",

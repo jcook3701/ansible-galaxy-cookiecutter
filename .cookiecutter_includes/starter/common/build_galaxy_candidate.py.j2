@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: {{ cookiecutter.copyright }}
+# SPDX-License-Identifier: {{ cookiecutter.license }}
+{% raw -%}
+"""Build and seal a clean collection checkout without publication."""
+
+import argparse
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path, PurePosixPath
+
+from release_plan import committed_adapter, git, seal_built_packages, verify_versions
+
+
+def build_candidate(
+    root: Path, target: str, version: str, output: Path
+) -> dict[str, object]:
+    """Validate and install the archive only into a disposable directory."""
+    root = root.resolve()
+    output = output.resolve()
+    if output.is_relative_to(root) or output.exists():
+        raise ValueError(
+            "Candidate output must be a new directory outside the checkout"
+        )
+    head = git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
+    if head != git(root, "rev-parse", "HEAD"):
+        raise ValueError("Package checkout does not match target commit")
+    if git(root, "status", "--porcelain"):
+        raise ValueError("A clean checkout is required")
+    adapter = committed_adapter(root, head)
+    if adapter["kind"] != "galaxy":
+        raise ValueError("Galaxy package adapter required")
+    verify_versions(root, head, version)
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    executable = str(Path(sys.executable).with_name("ansible-galaxy"))
+    # Export only committed files, excluding ignored local data and caches.
+    archive = (
+        output / f"{adapter['namespace']}-{adapter['collection']}-{version}.tar.gz"
+    )
+    with tempfile.TemporaryDirectory(prefix="galaxy-candidate-") as directory:
+        scratch = Path(directory)
+        snapshot = scratch / "source.tar"
+        source = scratch / "source"
+        source.mkdir()
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "archive",
+                "--format=tar",
+                f"--output={snapshot}",
+                head,
+            ],
+            check=True,
+            stdin=subprocess.DEVNULL,
+        )
+        with tarfile.open(snapshot) as exported:
+            members = exported.getmembers()
+            for member in members:
+                name = PurePosixPath(member.name)
+                if (
+                    name.is_absolute()
+                    or ".." in name.parts
+                    or not (member.isdir() or member.isfile())
+                ):
+                    raise ValueError("Unsupported committed archive entry")
+            # Older Python 3.11 builds do not provide tarfile's data filter.
+            # The destination is empty and every entry was checked above.
+            exported.extractall(source, members=members)
+        subprocess.run(
+            [
+                executable,
+                "collection",
+                "build",
+                str(source),
+                "--output-path",
+                str(output),
+            ],
+            cwd=source,
+            check=True,
+            stdin=subprocess.DEVNULL,
+        )
+        subprocess.run(
+            [sys.executable, "-m", "galaxy_importer.main", str(archive)],
+            cwd=directory,
+            check=True,
+            stdin=subprocess.DEVNULL,
+        )
+        subprocess.run(
+            [
+                executable,
+                "collection",
+                "install",
+                str(archive),
+                "-p",
+                directory,
+                "--no-deps",
+            ],
+            cwd=directory,
+            check=True,
+            stdin=subprocess.DEVNULL,
+        )
+    return seal_built_packages(root, head, version, output)
+
+
+def main() -> None:
+    """Print the verified manifest; never publish or increment versions."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current-version", required=True)
+    parser.add_argument("--target", default="HEAD")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        print(
+            json.dumps(
+                build_candidate(
+                    Path.cwd(), args.target, args.current_version, args.output
+                ),
+                indent=2,
+            )
+        )
+    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
+{% endraw %}
