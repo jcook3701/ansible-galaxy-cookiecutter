@@ -25,6 +25,8 @@ from typing import Any
 
 from cookiecutter.main import cookiecutter
 
+from .release_versions import configure_documentation_versions
+
 logger = logging.getLogger(__name__)
 
 
@@ -167,3 +169,7 @@ def generate_docs_templates(
                     )
                     guide.write_text(content, encoding="utf-8")
             logger.info("Documentation generated in %s", target)
+    if context.get("template_type") == "ansible" and not context.get(
+        "_is_sub_template"
+    ):
+        configure_documentation_versions(Path.cwd(), str(context["version"]))
