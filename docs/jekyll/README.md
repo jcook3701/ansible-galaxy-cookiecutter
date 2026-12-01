@@ -149,3 +149,22 @@ The candidate is built from committed source only, not ignored local files.
 The existing manual `galaxy-build`, `galaxy-publish`, and `galaxy-install`
 targets and automatic publication guard remain unchanged. Publication and
 version changes require separate review. Build dependencies are not locked.
+
+
+### Review a proposed collection version
+
+On a clean numbered feature branch, use the verified published commit and
+version to generate a version patch for review. No version is changed by
+this command:
+
+```shell
+export RELEASE_BASELINE="<verified published commit>"
+export PUBLISHED_VERSION="<verified published version>"
+RELEASE_OUTPUT="$(mktemp -d)/prepared" make release-prepare
+```
+
+The exact selectors cover the collection, Python metadata, Makefile,
+generator input and any generated Jekyll site. Generated Sphinx documentation
+reads the Python project version instead of maintaining an independent copy.
+Existing manual Galaxy commands remain available. Applying the version patch,
+preparing changelog release notes and publication require separate review.
