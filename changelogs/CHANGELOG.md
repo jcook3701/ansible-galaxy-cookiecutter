@@ -15,6 +15,8 @@
 - Add containerized documentation preview
 - Prepare initial collection release and GitHub distribution
 - Generate reviewed Galaxy release candidates
+- Prepare reviewed collection version patches
+- Prepare reviewed Galaxy generator releases
 
 ### 🐛 Fixed
 
@@ -283,6 +285,9 @@ fix: update shared spelling dictionary
 - Merge pull request #57 from cookscodeinc/feat-026
 
 feat: generate reviewed Galaxy release candidates
+- Merge pull request #59 from cookscodeinc/feat-027
+
+feat: prepare reviewed collection version patches
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init
