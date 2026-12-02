@@ -16,6 +16,7 @@
 - Prepare initial collection release and GitHub distribution
 - Generate reviewed Galaxy release candidates
 - Prepare reviewed collection version patches
+- Add container development toolchain (#63)
 
 ### 🐛 Fixed
 
