@@ -16,7 +16,7 @@
 - Prepare initial collection release and GitHub distribution
 - Generate reviewed Galaxy release candidates
 - Prepare reviewed collection version patches
-- Prepare reviewed Galaxy generator releases
+- Add container development toolchain (#63)
 
 ### 🐛 Fixed
 
@@ -34,6 +34,7 @@
 - Standardize generated CLA workflow configuration
 - Update shared spelling dictionary
 - Update shared spelling dictionary
+- Keep generated readme paths portable (#61)
 
 ### ⚙️  Miscellaneous
 
