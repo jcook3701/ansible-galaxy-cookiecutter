@@ -1,6 +1,6 @@
 <!--
   Auto-generated file. Do not edit directly.
-  Edit /home/jcook/Documents/git_repo/cookscodeinc/ansible-galaxy-cookiecutter/docs/jekyll/README.md instead.
+  Edit docs/jekyll/README.md instead.
   Run ```make readme``` to regenerate this file
 -->
 <h1 id="ansible-galaxy-cookiecutter">ansible-galaxy-cookiecutter</h1>

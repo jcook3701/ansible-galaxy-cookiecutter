@@ -16,6 +16,7 @@
 - Prepare initial collection release and GitHub distribution
 - Generate reviewed Galaxy release candidates
 - Prepare reviewed collection version patches
+- Prepare reviewed Galaxy generator releases
 
 ### 🐛 Fixed
 
