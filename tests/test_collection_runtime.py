@@ -117,6 +117,55 @@ def test_collection_runtime(
     assert "collection build" in result.stdout
 
 
+def test_manual_publish_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise direct and private-adapter publication with synthetic commands."""
+    monkeypatch.setenv("CI", "true")
+    monkeypatch.delenv("GALAXY_PUBLISH_COMMAND", raising=False)
+    project = Path(
+        cookiecutter(
+            str(ROOT),
+            no_input=True,
+            output_dir=str(tmp_path / "output"),
+            extra_context={
+                "namespace": "example",
+                "project_name": "Test Collection",
+                "add_github_docs": False,
+                "add_sphinx_docs": False,
+            },
+        )
+    )
+    artifact = project / "example-test_collection-1.0.0.tar.gz"
+    log = tmp_path / "arguments"
+    stub = tmp_path / "publisher"
+    stub.write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$PUBLISH_LOG"\n')
+    stub.chmod(0o700)
+    monkeypatch.setenv("PUBLISH_LOG", str(log))
+    # The synthetic executable is the only possible publication endpoint.
+    base = ["make", "galaxy-publish", f"ANSIBLE_GALAXY=bash {stub}"]
+    missing = subprocess.run(base, cwd=project, capture_output=True, check=False)
+    assert missing.returncode != 0
+    assert not log.exists()
+    artifact.touch()
+    subprocess.run(base, cwd=project, check=True, capture_output=True)
+    assert log.read_text().splitlines() == ["collection", "publish", artifact.name]
+    stub.write_text(
+        '#!/bin/bash\ntest "$PUBLISH_ENV" = active || exit 8\n'
+        'printf "%s\\n" "$@" > "$PUBLISH_LOG"\n'
+    )
+    base.append("ACTIVATE=export PUBLISH_ENV=active")
+    override = [*base, f"GALAXY_PUBLISH_COMMAND=bash {stub}"]
+    subprocess.run(override, cwd=project, check=True, capture_output=True)
+    assert log.read_text().splitlines() == [artifact.name]
+    monkeypatch.setenv("GALAXY_PUBLISH_COMMAND", f"bash {stub}")
+    subprocess.run(base, cwd=project, check=True, capture_output=True)
+    assert log.read_text().splitlines() == [artifact.name]
+    stub.write_text("#!/bin/bash\nexit 7\n")
+    failure = subprocess.run(base, cwd=project, capture_output=True, check=False)
+    assert failure.returncode != 0
+
+
 def test_relative_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A relative CLI source resolves to the template, not the output directory."""
     monkeypatch.setenv("CI", "true")

@@ -35,6 +35,7 @@
 - Update shared spelling dictionary
 - Update shared spelling dictionary
 - Keep generated readme paths portable (#61)
+- Reclaim idle container toolchain networks (#64)
 
 ### ⚙️  Miscellaneous
 
