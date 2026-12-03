@@ -52,7 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later #}
                 "end_msg": "✅ Collection installed!"
             }) -%}
         {%- elif cfg.id == "galaxy-publish" -%}
-            {%- do cfg.update({"custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" && $(ANSIBLE_GALAXY) collection publish \"$(GALAXY_ARTIFACT)\""}) -%}
+            {%- do cfg.update({"custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" && $(if $(strip $(GALAXY_PUBLISH_COMMAND)),$(ACTIVATE) && $(GALAXY_PUBLISH_COMMAND),$(ANSIBLE_GALAXY) collection publish) \"$(GALAXY_ARTIFACT)\""}) -%}
         {%- elif cfg.id == "ansible-lint" -%}
             {%- do cfg.update({"id": "ansible-lint-check", "command": "$(ACTIVATE) && pre-commit",
                 "custom_shell": "$(call run_ci_safe, $(ANSIBLE_LINT) run ansible-lint --all-files --hook-stage manual)"}) -%}
@@ -193,6 +193,10 @@ clean-tests:
 	$(AT)rm -f importer_result.json
 
 clean: clean-tests
+
+# Manual publication uses the normal Ansible environment. An operator may
+# select a private publishing adapter without committing workstation settings.
+GALAXY_PUBLISH_COMMAND ?=
 
 # Independent package preparation; existing manual Galaxy commands remain intact.
 .PHONY: package-galaxy release-plan release-prepare
