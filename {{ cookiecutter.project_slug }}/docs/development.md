@@ -42,6 +42,16 @@ metadata and finalize the changelog. Run `make release` (an alias for
 or incrementing the version. Review and commit the generated release notes.
 The separate `make git-release` target explicitly creates a GitHub release.
 
+Manual `make galaxy-publish` defaults to the configured Ansible Galaxy
+command. An operator with an existing private publishing adapter may set
+`GALAXY_PUBLISH_COMMAND` in their local environment or on the Make command
+line. Make activates the project Python environment before calling the adapter.
+The adapter receives the exact local versioned archive as its argument;
+a missing archive or failed command stops the target. Keep the adapter,
+private paths and credentials outside the generated project. This override
+does not change the hosted release workflow or its immutable-version guard.
+Publication still requires separate authorization.
+
 Set the repository Actions variable GALAXY_AUTO_PUBLISH to true and grant
 access to the GALAXY_API_KEY secret when ready. Until enabled, publishing
 is disabled, including manual dispatch. Once enabled, main pushes and
