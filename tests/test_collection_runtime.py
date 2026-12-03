@@ -54,6 +54,67 @@ def _assert_release_preparation_lock(project: Path) -> None:
     assert "python -m pip check" in install["run"]
 
 
+def _assert_publication_locks(project: Path) -> None:
+    """Preserve separate complete locks and existing publication gates."""
+    workflow = yaml.safe_load((project / ".github/workflows/release.yml").read_text())
+    jobs = workflow["jobs"]
+    pin_sets = {}
+    for job, purpose, step in (
+        ("publish", "publishing", "Install collection publishing tools"),
+        ("github-release", "mirror", "Install collection verification tools"),
+    ):
+        path = f".github/requirements/release-{purpose}-linux-cp311-x86_64.txt"
+        pins = [
+            line
+            for line in (project / path).read_text().splitlines()
+            if line and not line.startswith("#")
+        ]
+        parent = ROOT / "{{ cookiecutter.project_slug }}" / path
+        assert pins == [
+            line
+            for line in parent.read_text().splitlines()
+            if line and not line.startswith("#")
+        ]
+        names = []
+        for line in pins:
+            match = re.fullmatch(
+                r"([a-z0-9-]+)==[^\s]+ --hash=sha256:[a-f0-9]{64}", line
+            )
+            assert match is not None
+            names.append(match.group(1))
+        assert names == sorted(set(names))
+        assert {"ansible-core", "antsibull-changelog", "pyyaml"} <= set(names)
+        pin_sets[purpose] = set(pins)
+        steps = jobs[job]["steps"]
+        setup = next(item for item in steps if item.get("name") == "Set up Python")
+        assert setup["with"]["architecture"] == "x64"
+        install = next(item for item in steps if item.get("name") == step)
+        assert "--require-hashes --only-binary=:all:" in install["run"]
+        assert f"-r {path}" in install["run"]
+        assert "python -m pip check" in install["run"]
+    assert pin_sets["mirror"] < pin_sets["publishing"]
+    assert any(pin.startswith("galaxy-importer==") for pin in pin_sets["publishing"])
+    assert not any(pin.startswith("galaxy-importer==") for pin in pin_sets["mirror"])
+    assert jobs["publish"]["if"] == (
+        "github.ref == 'refs/heads/main' && vars.GALAXY_AUTO_PUBLISH == 'true'"
+    )
+    assert jobs["github-release"]["needs"] == "publish"
+    assert jobs["github-release"]["if"] == (
+        "github.ref == 'refs/heads/main' && vars.GH_RELEASE_AUTO_PUBLISH == 'true'"
+    )
+    assert workflow["permissions"] == {"contents": "read"}
+    assert jobs["github-release"]["permissions"] == {"contents": "write"}
+    publish = next(
+        item
+        for item in jobs["publish"]["steps"]
+        if item.get("name") == "Publish validated collection"
+    )
+    assert publish["if"] == "steps.version.outputs.publish == 'true'"
+    assert publish["env"]["ANSIBLE_GALAXY_SERVER_RELEASE_TOKEN"] == (
+        "${{ secrets.GALAXY_API_KEY }}"
+    )
+
+
 @pytest.mark.parametrize("ci", [True, False])
 def test_collection_runtime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ci: bool
@@ -137,6 +198,7 @@ def test_collection_runtime(
     assert generated["import"] == shared["import"]
     assert "words" not in generated
     _assert_release_preparation_lock(project)
+    _assert_publication_locks(project)
     makefile = (project / "Makefile").read_text()
     for target in (
         "galaxy-build",

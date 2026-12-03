@@ -56,8 +56,17 @@ the resolved dependencies, and verify installation from the downloaded
 wheels without an index. Rebuild and validate collection candidates before
 reconciling the downstream projects. Do not copy an unrelated development
 environment's entire package list. The lock does not pin the operating
-system or guarantee byte-identical compressed archives. The manual and
-hosted publication commands remain unchanged.
+system or guarantee byte-identical compressed archives.
+
+The hosted publication and mirror jobs use separate reviewed wheel locks in
+`.github/requirements/`: `release-publishing-linux-cp311-x86_64.txt` and
+`release-mirror-linux-cp311-x86_64.txt`. Refresh both alongside the candidate
+preparation lock, retaining common dependency versions and hashes. Verify
+offline installation, dependency checks and publication-policy regression
+tests before reconciling downstream projects. The mirror lock contains only
+its required dependency closure. The immutable-version guard, release notes
+checks, job permissions, credential handling and publication commands remain
+unchanged. The local manual publishing interface is unaffected.
 
 Manual `make galaxy-publish` defaults to the configured Ansible Galaxy
 command. An operator with an existing private publishing adapter may set
