@@ -70,6 +70,7 @@ def test_collection_candidate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     with tarfile.open(archive) as package:
         assert "local-only.txt" not in package.getnames()
         assert "release-policy.json" not in package.getnames()
+        assert not any(name.startswith(".github/") for name in package.getnames())
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=output, check=True)
     assert not git(root, "status", "--porcelain")
     assert not git(root, "tag", "--list")
