@@ -17,6 +17,7 @@
 - Generate reviewed Galaxy release candidates
 - Prepare reviewed collection version patches
 - Add container development toolchain (#63)
+- Support configurable collection publishing
 
 ### 🐛 Fixed
 
@@ -290,6 +291,9 @@ feat: generate reviewed Galaxy release candidates
 - Merge pull request #59 from cookscodeinc/feat-027
 
 feat: prepare reviewed collection version patches
+- Merge pull request #66 from cookscodeinc/feat-031
+
+Support configurable collection publishing
 ## [0.1.0] - 2025-12-13
 
 ### 🌱 Init

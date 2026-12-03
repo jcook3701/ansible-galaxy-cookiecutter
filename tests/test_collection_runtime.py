@@ -4,6 +4,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -14,6 +15,43 @@ import yaml
 from cookiecutter.main import cookiecutter
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _assert_release_preparation_lock(project: Path) -> None:
+    """Verify the generated lock and its workflow consumer."""
+    lock_path = ".github/requirements/release-preparation-linux-cp311-x86_64.txt"
+    lock_lines = [
+        line
+        for line in (project / lock_path).read_text().splitlines()
+        if line and not line.startswith("#")
+    ]
+    parent_lines = [
+        line
+        for line in (ROOT / "{{ cookiecutter.project_slug }}" / lock_path)
+        .read_text()
+        .splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert lock_lines == parent_lines
+    names = []
+    for line in lock_lines:
+        match = re.fullmatch(r"([a-z0-9-]+)==[^\s]+ --hash=sha256:[a-f0-9]{64}", line)
+        assert match is not None
+        names.append(match.group(1))
+    assert names == sorted(set(names))
+    assert {"ansible-core", "galaxy-importer"} <= set(names)
+    workflow = yaml.safe_load(
+        (project / ".github/workflows/release-preparation.yml").read_text()
+    )
+    steps = workflow["jobs"]["prepare"]["steps"]
+    install = next(
+        step
+        for step in steps
+        if step.get("name") == "Install collection validation tools"
+    )
+    assert "--require-hashes --only-binary=:all:" in install["run"]
+    assert f"-r {lock_path}" in install["run"]
+    assert "python -m pip check" in install["run"]
 
 
 @pytest.mark.parametrize("ci", [True, False])
@@ -98,6 +136,7 @@ def test_collection_runtime(
     generated = json.loads((project / "cspell.json").read_text())
     assert generated["import"] == shared["import"]
     assert "words" not in generated
+    _assert_release_preparation_lock(project)
     makefile = (project / "Makefile").read_text()
     for target in (
         "galaxy-build",

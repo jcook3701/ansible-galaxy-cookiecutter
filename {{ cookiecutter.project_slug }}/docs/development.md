@@ -42,6 +42,23 @@ metadata and finalize the changelog. Run `make release` (an alias for
 or incrementing the version. Review and commit the generated release notes.
 The separate `make git-release` target explicitly creates a GitHub release.
 
+The hosted release candidate build installs its validation tools from
+`.github/requirements/release-preparation-linux-cp311-x86_64.txt`.
+This lock pins the complete dependency set and accepted wheel hashes for
+CPython 3.11 on Linux x86-64. The workflow requires binary wheels and
+checks dependencies after installation; unexpected package bytes fail
+before the collection is built.
+
+Refresh the lock as a reviewed parent-template change: resolve the
+Ansible Core 2.19 and Galaxy Importer dependency set in a clean supported
+environment, download binary wheels, review versions and hashes, audit
+the resolved dependencies, and verify installation from the downloaded
+wheels without an index. Rebuild and validate collection candidates before
+reconciling the downstream projects. Do not copy an unrelated development
+environment's entire package list. The lock does not pin the operating
+system or guarantee byte-identical compressed archives. The manual and
+hosted publication commands remain unchanged.
+
 Manual `make galaxy-publish` defaults to the configured Ansible Galaxy
 command. An operator with an existing private publishing adapter may set
 `GALAXY_PUBLISH_COMMAND` in their local environment or on the Make command
