@@ -107,7 +107,7 @@ pluggy==1.7.0
 pre-commit==4.7.0
 prompt-toolkit==3.0.53
 py-serializable==2.2.0
-pycodestyle==2.11.1
+pycodestyle==2.15.0
 pycparser==3.12
 pydantic==2.14.4
 pydantic-core==2.50.5
