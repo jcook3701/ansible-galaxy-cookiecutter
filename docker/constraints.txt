@@ -11,7 +11,7 @@ ansible-lint==26.11.1
 anyio==4.16.0
 arrow==1.4.0
 ast-serialize==0.13.1
-attrs==23.2.0
+attrs==26.1.0
 babel==2.19.0
 bandit==1.9.4
 binaryornot==0.6.0
