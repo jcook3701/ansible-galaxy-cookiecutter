@@ -68,7 +68,7 @@ json-lint-tools==0.1.2
 json5==0.17.3
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-levenshtein==0.27.5
+levenshtein==0.27.6
 librt==0.17.0
 license-expression==30.4.4
 markdown==3.11.4
